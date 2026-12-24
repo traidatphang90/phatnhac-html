@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trình Phát Nhạc, Video/YouTube & Vang Số Chuyên Nghiệp 2026</title>
+    <title>Trình Phát Nhạc, Vang Số & Âm Thanh Vòm 5.1 / 7.1 / 9.1.4 By VuAnh Twf</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -18,7 +18,7 @@
         }
         .player {
             width: 100%;
-            max-width: 1080px;
+            max-width: 1120px;
             background: rgba(13, 17, 28, 0.96);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 20px;
@@ -45,7 +45,7 @@
             border: none;
             border-radius: 10px;
             padding: 9px 14px;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             font-weight: 600;
             color: #fff;
             background: linear-gradient(135deg, #4361ee, #7209b7);
@@ -53,39 +53,12 @@
             transition: transform 0.15s ease, filter 0.15s ease;
         }
         .btn.secondary { background: rgba(255, 255, 255, 0.14); }
-        .btn.youtube { background: linear-gradient(135deg, #ff0033, #b80025); }
         .btn.mic-on {
             background: linear-gradient(135deg, #f72585, #b5179e);
             box-shadow: 0 0 16px rgba(247, 37, 133, 0.45);
         }
         .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
         input[type="file"] { display: none; }
-
-        /* URL INPUT BAR */
-        .url-bar {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(76, 201, 240, 0.28);
-            border-radius: 12px;
-            padding: 10px;
-        }
-        .url-bar input[type="text"] {
-            flex: 1;
-            min-width: 240px;
-            background: #0d1220;
-            color: #f3f5ff;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 9px;
-            padding: 9px 12px;
-            font-size: 0.88rem;
-            outline: none;
-        }
-        .url-bar input[type="text"]:focus {
-            border-color: #4cc9f0;
-        }
 
         .status-banner {
             display: none;
@@ -119,7 +92,6 @@
             border-color: #4cc9f0;
         }
 
-        /* MEDIA / VIDEO STAGE */
         .media-stage {
             display: none;
             margin-bottom: 14px;
@@ -127,7 +99,6 @@
             border-radius: 14px;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.12);
-            position: relative;
         }
         .media-stage.show { display: block; }
         .media-stage-header {
@@ -140,22 +111,12 @@
             font-size: 0.82rem;
             color: #b7c3e6;
         }
-        .media-frame {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            max-height: 460px;
-            border: none;
-            display: none;
-            background: #000;
-        }
-        .media-frame.show { display: block; }
         video#videoPlayer {
             width: 100%;
             max-height: 460px;
             background: #000;
-            display: none;
+            display: block;
         }
-        video#videoPlayer.show { display: block; }
 
         .now-playing {
             background: rgba(255, 255, 255, 0.04);
@@ -180,14 +141,56 @@
         }
         .track-meta { font-size: 0.8rem; color: #9aa4c7; flex-shrink: 0; }
 
+        .viz-row {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
         canvas {
             width: 100%;
-            height: 88px;
+            height: 92px;
             border-radius: 10px;
-            background: rgba(4, 6, 11, 0.9);
+            background: rgba(4, 6, 11, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.06);
-            margin-bottom: 10px;
             display: block;
+        }
+
+        .vu-box {
+            background: rgba(4, 6, 11, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .vu-title {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #9aa4c7;
+        }
+        .vu-meter {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            color: #cbd6f6;
+        }
+        .vu-bar-bg {
+            flex: 1;
+            height: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .vu-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #00f5d4 0%, #4cc9f0 45%, #ffd166 78%, #f72585 100%);
+            transition: width 0.06s linear;
         }
 
         .progress-row {
@@ -215,7 +218,7 @@
             color: #fff;
             border-radius: 10px;
             padding: 8px 12px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             cursor: pointer;
             transition: background 0.15s ease;
         }
@@ -235,7 +238,6 @@
         }
         .volume-box input[type="range"] { flex: 1; }
 
-        /* Vang Số 2026 Digital Mixer Rack */
         .vangso-rack {
             background: linear-gradient(180deg, rgba(19, 25, 44, 0.96), rgba(9, 12, 21, 0.98));
             border: 1px solid rgba(255, 209, 102, 0.35);
@@ -276,15 +278,16 @@
             align-items: center;
             gap: 8px;
         }
-        select {
+        select, .search-input {
             background: #14192d;
             color: #eef3ff;
             border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 8px;
             padding: 6px 10px;
             font-size: 0.83rem;
-            cursor: pointer;
         }
+        .search-input { min-width: 190px; outline: none; }
+        .search-input:focus { border-color: #4cc9f0; }
 
         .tabs {
             display: flex;
@@ -346,7 +349,7 @@
 
         .fx-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
             gap: 10px;
         }
         .fx-card {
@@ -382,7 +385,7 @@
             margin-bottom: 12px;
             font-size: 0.82rem;
         }
-        .fbx-levels { display: flex; gap: 6px; }
+        .fbx-levels { display: flex; gap: 6px; flex-wrap: wrap; }
         .fbx-pill {
             border: 1px solid rgba(255, 255, 255, 0.16);
             background: rgba(255, 255, 255, 0.06);
@@ -422,14 +425,16 @@
 
         .playlist-header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             font-size: 0.86rem;
             color: #9aa4c7;
             margin-bottom: 8px;
         }
         .playlist {
-            max-height: 210px;
+            max-height: 220px;
             overflow-y: auto;
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -465,36 +470,43 @@
             background: rgba(255, 255, 255, 0.12);
             color: #ffd166;
         }
-        .track-badge.yt { background: rgba(255, 0, 51, 0.25); color: #ff8fa3; }
         .track-size { font-size: 0.76rem; color: #8c96b8; flex-shrink: 0; }
         .empty { padding: 18px; text-align: center; color: #8c96b8; font-size: 0.87rem; }
 
         @media (max-width: 760px) {
             .eq-grid { grid-template-columns: repeat(5, 1fr); }
+            .viz-row { grid-template-columns: 1fr; }
         }
+    
+        .viz-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+        .mini-pill {
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.06);
+            color: #b7c3e6;
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+        .mini-pill.active { background: #4cc9f0; color: #06080e; border-color: #4cc9f0; font-weight: 700; }
+        .ab-badge { font-size: 0.74rem; color: #ffd166; margin-left: 4px; }
+
     </style>
 </head>
 <body>
     <div class="player">
         <div class="header">
             <div class="title">
-                <h1>Trình Phát Nhạc, YouTube/Phim & Vang Số 2026</h1>
-                <p>Phát từ máy • Dán link YouTube / nhạc / phim trực tuyến • DSP 10-Band EQ & Chống Hú FBX 4 Cấp</p>
+                <h1>Trình Phát Nhạc, Vang Số & Âm Thanh Vòm 5.1 / 7.1 / 9.1.4 By VuAnh Twf</h1>
+                <p>DSP 10-Band EQ • Chống Hú FBX 4 Cấp • Surround 5.1 / 7.1 / 9.1.4 Atmos • Lưu cấu hình tự động</p>
             </div>
             <div class="actions">
                 <button type="button" class="btn" id="pickFilesBtn">Chọn bài nhạc</button>
                 <button type="button" class="btn secondary" id="pickFolderBtn">Chọn thư mục</button>
-                <button type="button" class="btn secondary" id="micToggleBtn">🎙 Bật Micro Hát Live</button>
+                <button type="button" class="btn secondary" id="micToggleBtn">🎙 Bật Micro (Zero-Lag)</button>
                 <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.webm,.mp4,.mkv" multiple>
                 <input type="file" id="folderInput" webkitdirectory directory multiple>
             </div>
-        </div>
-
-        <!-- LINK YOUTUBE / AUDIO / VIDEO BAR -->
-        <div class="url-bar">
-            <input type="text" id="mediaUrlInput" placeholder="Dán link YouTube, MP3, WAV, M4A, MP4, WebM hoặc link phim/nhạc bất kỳ...">
-            <button type="button" class="btn youtube" id="playUrlBtn">▶ Phát từ Link</button>
-            <button type="button" class="btn secondary" id="addUrlBtn">+ Thêm vào danh sách</button>
         </div>
 
         <div class="status-banner" id="statusBanner"></div>
@@ -503,13 +515,11 @@
             Kéo và thả tệp nhạc, video hoặc cả thư mục vào đây để thêm vào danh sách phát
         </div>
 
-        <!-- KHUNG HIỂN THỊ VIDEO / YOUTUBE -->
         <div class="media-stage" id="mediaStage">
             <div class="media-stage-header">
-                <span id="stageTitle">Đang phát Video / YouTube</span>
+                <span id="stageTitle">Đang phát Video</span>
                 <button type="button" class="icon-btn" id="closeStageBtn" style="padding:3px 9px;font-size:0.78rem;">Thu gọn</button>
             </div>
-            <iframe id="embedFrame" class="media-frame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
             <video id="videoPlayer" controls playsinline></video>
         </div>
 
@@ -518,7 +528,25 @@
                 <div class="track-name" id="trackName">Chưa chọn bài nào</div>
                 <div class="track-meta" id="trackMeta">0 bài trong danh sách</div>
             </div>
-            <canvas id="visualizer" width="960" height="88"></canvas>
+            <div class="viz-tools">
+                <button type="button" class="mini-pill active" data-viz="bars">📊 Phổ Tần (RTA)</button>
+                <button type="button" class="mini-pill" data-viz="wave">〰 Sóng Âm (Scope)</button>
+                <button type="button" class="mini-pill" data-viz="mirror">✨ Gương 3D</button>
+                <span style="flex:1;"></span>
+                <button type="button" class="mini-pill" id="abSetABtn" title="Đặt điểm A">A</button>
+                <button type="button" class="mini-pill" id="abSetBBtn" title="Đặt điểm B">B</button>
+                <button type="button" class="mini-pill" id="abClearBtn" title="Tắt lặp A-B">✕ A-B</button>
+                <span class="ab-badge" id="abStatus"></span>
+            </div>
+            <div class="viz-row">
+                <canvas id="visualizer" width="760" height="92"></canvas>
+                <div class="vu-box">
+                    <div class="vu-title"><span>VU METER MASTER</span><span id="vuDb">-∞ dB</span></div>
+                    <div class="vu-meter"><span>L</span><div class="vu-bar-bg"><div class="vu-bar-fill" id="vuBarL"></div></div></div>
+                    <div class="vu-meter"><span>R</span><div class="vu-bar-bg"><div class="vu-bar-fill" id="vuBarR"></div></div></div>
+                    <div class="vu-title"><span id="dspStatusTxt">DSP: SẴN SÀNG</span><span id="latencyTxt">~0ms</span></div>
+                </div>
+            </div>
             <div class="progress-row">
                 <span id="currentTime">0:00</span>
                 <input type="range" id="seekBar" min="0" max="1000" value="0">
@@ -529,10 +557,32 @@
         <div class="controls">
             <div class="transport">
                 <button type="button" class="icon-btn" id="prevBtn" title="Bài trước">⏮</button>
-                <button type="button" class="icon-btn" id="playBtn" title="Phát / Tạm dừng">▶ Phát</button>
+                <button type="button" class="icon-btn" id="playBtn" title="Phát / Tạm dừng (Space)">▶ Phát</button>
                 <button type="button" class="icon-btn" id="nextBtn" title="Bài tiếp">⏭</button>
                 <button type="button" class="icon-btn" id="shuffleBtn" title="Phát ngẫu nhiên">🔀</button>
                 <button type="button" class="icon-btn" id="repeatBtn" title="Lặp lại">🔁</button>
+                <select id="keySelect" title="Chỉnh Tone / Nâng Hạ Tông (Karaoke)">
+                    <option value="-4">Tone -4</option>
+                    <option value="-2">Tone -2</option>
+                    <option value="-1">Tone -1</option>
+                    <option value="0" selected>🎵 Tone 0</option>
+                    <option value="1">Tone +1</option>
+                    <option value="2">Tone +2</option>
+                    <option value="4">Tone +4</option>
+                </select>
+                <select id="speedSelect" title="Tốc độ phát">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                </select>
+                <select id="sleepSelect" title="Hẹn giờ tắt nhạc">
+                    <option value="0" selected>⏱ Hẹn giờ: Tắt</option>
+                    <option value="15">15 phút</option>
+                    <option value="30">30 phút</option>
+                    <option value="60">60 phút</option>
+                </select>
             </div>
             <div class="volume-box">
                 <span>🔊</span>
@@ -541,12 +591,11 @@
             </div>
         </div>
 
-        <!-- VANG SỐ CAO CẤP 2026 -->
         <div class="vangso-rack">
             <div class="rack-header">
                 <div class="rack-title">
-                    <span>🎛 VANG SỐ KỸ THUẬT SỐ CAO CẤP</span>
-                    <span class="badge-2026">DSP PRO 2026</span>
+                    <span>🎛 VANG SỐ FLAGSHIP STUDIO 2026 (32-BIT / 96kHz DSP)</span>
+                    <span class="badge-2026">FLAGSHIP DSP PRO 2026</span>
                 </div>
                 <div class="rack-presets">
                     <select id="presetSelect" title="Chế độ Vang Số">
@@ -557,6 +606,10 @@
                         <option value="mc_speech">5. Hội Nghị / MC Phát Biểu Rõ Lời</option>
                         <option value="flat">6. Mặc Định Cân Bằng (Flat)</option>
                     </select>
+                    <button type="button" class="icon-btn" id="saveDspBtn" style="padding:6px 11px;font-size:0.8rem;">💾 Lưu</button>
+                    <button type="button" class="icon-btn" id="exportDspBtn" style="padding:6px 11px;font-size:0.8rem;">⬇ Xuất JSON</button>
+                    <button type="button" class="icon-btn" id="importDspBtn" style="padding:6px 11px;font-size:0.8rem;">⬆ Nạp JSON</button>
+                    <input type="file" id="importJsonInput" accept=".json">
                     <button type="button" class="icon-btn" id="resetDspBtn" style="padding:6px 11px;font-size:0.8rem;">Khôi phục</button>
                 </div>
             </div>
@@ -565,10 +618,12 @@
                 <button type="button" class="tab-btn active" data-tab="music">🎵 Kênh Nhạc (Music EQ)</button>
                 <button type="button" class="tab-btn" data-tab="effect">✨ Hiệu Ứng Vang (Echo & Reverb)</button>
                 <button type="button" class="tab-btn" data-tab="mic">🎙 Kênh Micro & Chống Hú FBX</button>
+                <button type="button" class="tab-btn" data-tab="surround">🎧 Vòm 5.1 / 7.1 / 9.1.4 (3D)</button>
                 <button type="button" class="tab-btn" data-tab="master">🔊 Main Out & Sub-Woofer</button>
+                <button type="button" class="tab-btn" data-tab="dynamics">🛡 Compressor / Limiter / De-Esser</button>
+                <button type="button" class="tab-btn" data-tab="matrix">🔀 Matrix / Delay / Phase</button>
             </div>
 
-            <!-- TAB 1: MUSIC EQ -->
             <div class="tab-panel active" id="tab-music">
                 <div class="eq-grid" id="musicEqGrid"></div>
                 <div class="fx-grid">
@@ -587,37 +642,35 @@
                 </div>
             </div>
 
-            <!-- TAB 2: ECHO & REVERB -->
             <div class="tab-panel" id="tab-effect">
                 <div class="fx-grid">
                     <div class="fx-card">
-                        <div class="fx-top"><span>Echo Level (Độ lớn tiếng vang)</span><span id="echoLevelVal">32%</span></div>
-                        <input type="range" id="echoLevelSlider" min="0" max="100" step="1" value="32">
+                        <div class="fx-top"><span>Echo Level (Độ lớn tiếng vang)</span><span id="echoLevelVal">20%</span></div>
+                        <input type="range" id="echoLevelSlider" min="0" max="100" step="1" value="20">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Echo Delay (Độ trễ lặp)</span><span id="echoDelayVal">215 ms</span></div>
-                        <input type="range" id="echoDelaySlider" min="80" max="450" step="5" value="215">
+                        <div class="fx-top"><span>Echo Delay (Độ trễ lặp)</span><span id="echoDelayVal">200 ms</span></div>
+                        <input type="range" id="echoDelaySlider" min="80" max="450" step="5" value="200">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Echo Repeat (Số lần lặp lại)</span><span id="echoRepeatVal">38%</span></div>
-                        <input type="range" id="echoRepeatSlider" min="0" max="80" step="1" value="38">
+                        <div class="fx-top"><span>Echo Repeat (Số lần lặp lại)</span><span id="echoRepeatVal">30%</span></div>
+                        <input type="range" id="echoRepeatSlider" min="0" max="80" step="1" value="30">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Stereo Ping-Pong (Vang đảo 2 loa)</span><span id="pingPongVal">55%</span></div>
-                        <input type="range" id="pingPongSlider" min="0" max="100" step="1" value="55">
+                        <div class="fx-top"><span>Stereo Ping-Pong (Vang đảo 2 loa)</span><span id="pingPongVal">45%</span></div>
+                        <input type="range" id="pingPongSlider" min="0" max="100" step="1" value="45">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Reverb Level (Vang phòng hát)</span><span id="reverbLevelVal">28%</span></div>
-                        <input type="range" id="reverbLevelSlider" min="0" max="100" step="1" value="28">
+                        <div class="fx-top"><span>Reverb Level (Vang phòng hát)</span><span id="reverbLevelVal">18%</span></div>
+                        <input type="range" id="reverbLevelSlider" min="0" max="100" step="1" value="18">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Reverb Pre-Delay (Độ trễ phòng)</span><span id="reverbPreVal">24 ms</span></div>
-                        <input type="range" id="reverbPreSlider" min="0" max="100" step="1" value="24">
+                        <div class="fx-top"><span>Reverb Pre-Delay (Độ trễ phòng)</span><span id="reverbPreVal">20 ms</span></div>
+                        <input type="range" id="reverbPreSlider" min="0" max="100" step="1" value="20">
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 3: MICRO & FBX ANTI-HOWLING -->
             <div class="tab-panel" id="tab-mic">
                 <div class="fbx-bar">
                     <div>
@@ -637,30 +690,72 @@
                         <input type="range" id="micVolSlider" min="0" max="180" step="1" value="100">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Mic Bass (Độ ấm giọng)</span><span id="micBassVal">+2.0 dB</span></div>
-                        <input type="range" id="micBassSlider" min="-10" max="10" step="0.5" value="2">
+                        <div class="fx-top"><span>Mic Bass (Độ ấm giọng)</span><span id="micBassVal">+1.5 dB</span></div>
+                        <input type="range" id="micBassSlider" min="-10" max="10" step="0.5" value="1.5">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Mic Mid (Độ dày lời hát)</span><span id="micMidVal">+1.5 dB</span></div>
-                        <input type="range" id="micMidSlider" min="-10" max="10" step="0.5" value="1.5">
+                        <div class="fx-top"><span>Mic Mid (Độ dày lời hát)</span><span id="micMidVal">+1.0 dB</span></div>
+                        <input type="range" id="micMidSlider" min="-10" max="10" step="0.5" value="1">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Mic Treble (Độ bay/sáng giọng)</span><span id="micTrebleVal">+2.5 dB</span></div>
-                        <input type="range" id="micTrebleSlider" min="-10" max="10" step="0.5" value="2.5">
+                        <div class="fx-top"><span>Mic Treble (Độ bay/sáng giọng)</span><span id="micTrebleVal">+2.0 dB</span></div>
+                        <input type="range" id="micTrebleSlider" min="-10" max="10" step="0.5" value="2">
                     </div>
                     <div class="fx-card">
-                        <div class="fx-top"><span>Mic HPF (Cắt ù ồm tiếng gió)</span><span id="micHpfVal">85 Hz</span></div>
-                        <input type="range" id="micHpfSlider" min="40" max="180" step="5" value="85">
+                        <div class="fx-top"><span>Mic HPF (Cắt ù ồm tiếng gió)</span><span id="micHpfVal">80 Hz</span></div>
+                        <input type="range" id="micHpfSlider" min="40" max="180" step="5" value="80">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Noise Gate (Cắt ồn nền Micro)</span><span id="micGateVal">Tắt</span></div>
+                        <input type="range" id="micGateSlider" min="0" max="100" step="5" value="0">
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 4: MAIN OUT & SUBWOOFER -->
+            <div class="tab-panel" id="tab-surround">
+                <div class="fbx-bar" style="background:rgba(76,201,240,0.09);border-color:rgba(76,201,240,0.35);">
+                    <div>
+                        <strong>🎧 Chế độ Âm Thanh Vòm (Spatial Surround Engine):</strong>
+                        <span style="color:#a9f0ff;margin-left:6px;">Giả lập không gian 3D / Binaural 5.1, 7.1 & 9.1.4 Dolby/DTS</span>
+                    </div>
+                    <div class="fbx-levels" id="surroundModes">
+                        <button type="button" class="fbx-pill active" data-sur="2.0">2.0 Stereo</button>
+                        <button type="button" class="fbx-pill" data-sur="5.1">5.1 Surround</button>
+                        <button type="button" class="fbx-pill" data-sur="7.1">7.1 HD</button>
+                        <button type="button" class="fbx-pill" data-sur="9.1.4">9.1.4 Atmos 3D</button>
+                    </div>
+                </div>
+                <div class="fx-grid">
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Độ Rộng Không Gian (Width / Room)</span><span id="surWidthVal">0%</span></div>
+                        <input type="range" id="surWidthSlider" min="0" max="100" step="1" value="0">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Kênh Center (Rõ lời thoại / Ca sĩ)</span><span id="surCenterVal">0.0 dB</span></div>
+                        <input type="range" id="surCenterSlider" min="-6" max="8" step="0.5" value="0">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Kênh Loa Vòm Sau (Rear/Side)</span><span id="surRearVal">0%</span></div>
+                        <input type="range" id="surRearSlider" min="0" max="100" step="1" value="0">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Kênh Trần / Height 3D (Atmos)</span><span id="surHeightVal">0%</span></div>
+                        <input type="range" id="surHeightSlider" min="0" max="100" step="1" value="0">
+                    </div>
+                </div>
+                <div class="toggle-row" style="margin-top:10px;">
+                    <label class="toggle-chip">
+                        <input type="checkbox" id="surRotateToggle">
+                        <span>Xoay âm thanh 360° (8D Audio Auto-Pan)</span>
+                    </label>
+                </div>
+            </div>
+
             <div class="tab-panel" id="tab-master">
                 <div class="fx-grid">
                     <div class="fx-card">
-                        <div class="fx-top"><span>Sub-Woofer Gain (Loa Siêu Trầm)</span><span id="subGainVal">+3.5 dB</span></div>
-                        <input type="range" id="subGainSlider" min="-12" max="12" step="0.5" value="3.5">
+                        <div class="fx-top"><span>Sub-Woofer Gain (Loa Siêu Trầm)</span><span id="subGainVal">+3.0 dB</span></div>
+                        <input type="range" id="subGainSlider" min="-12" max="12" step="0.5" value="3">
                     </div>
                     <div class="fx-card">
                         <div class="fx-top"><span>Sub Crossover (Cắt tần loa Sub)</span><span id="subFreqVal">95 Hz</span></div>
@@ -673,6 +768,48 @@
                     <div class="fx-card">
                         <div class="fx-top"><span>Cân bằng Loa Trái / Phải</span><span id="panVal">C</span></div>
                         <input type="range" id="panSlider" min="-1" max="1" step="0.05" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-panel" id="tab-dynamics">
+                <div class="fx-grid">
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Comp Threshold (Ngưỡng nén)</span><span id="compThreshVal">-12 dB</span></div>
+                        <input type="range" id="compThreshSlider" min="-36" max="0" step="1" value="-12">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Comp Ratio (Tỷ lệ nén)</span><span id="compRatioVal">5.0:1</span></div>
+                        <input type="range" id="compRatioSlider" min="1" max="20" step="0.5" value="5">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>De-Esser Cut (Giảm xì giọng hát)</span><span id="deesserVal">25%</span></div>
+                        <input type="range" id="deesserSlider" min="0" max="100" step="1" value="25">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Loudness Maximizer (Tăng lực)</span><span id="loudnessVal">20%</span></div>
+                        <input type="range" id="loudnessSlider" min="0" max="100" step="1" value="20">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-panel" id="tab-matrix">
+                <div class="fx-grid">
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Main Alignment Delay (Căn pha)</span><span id="mainDelayVal">0.0 ms</span></div>
+                        <input type="range" id="mainDelaySlider" min="0" max="80" step="0.5" value="0">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Sub Phase Align (Đảo/Lệch pha Sub)</span><span id="subPhaseVal">0°</span></div>
+                        <input type="range" id="subPhaseSlider" min="0" max="180" step="15" value="0">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Stereo Width Matrix (Mở rộng)</span><span id="stereoWidthVal">100%</span></div>
+                        <input type="range" id="stereoWidthSlider" min="50" max="180" step="1" value="100">
+                    </div>
+                    <div class="fx-card">
+                        <div class="fx-top"><span>Output Ceiling (Trần Limiter)</span><span id="ceilingVal">-0.5 dB</span></div>
+                        <input type="range" id="ceilingSlider" min="-6" max="0" step="0.1" value="-0.5">
                     </div>
                 </div>
             </div>
@@ -690,15 +827,22 @@
                     <input type="checkbox" id="bypassToggle">
                     <span>Bypass (Tắt toàn bộ Vang Số)</span>
                 </label>
+                <label class="toggle-chip">
+                    <input type="checkbox" id="lowLatencyMicToggle" checked>
+                    <span>Chế độ Micro Không Trễ (Tắt Reverb nặng khi Live)</span>
+                </label>
             </div>
         </div>
 
         <div class="playlist-header">
             <span id="playlistCount">Danh sách phát (0)</span>
-            <button type="button" class="icon-btn" id="clearBtn" style="padding:5px 10px;font-size:0.8rem;">Xóa danh sách</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔎 Tìm bài hát...">
+                <button type="button" class="icon-btn" id="clearBtn" style="padding:5px 10px;font-size:0.8rem;">Xóa danh sách</button>
+            </div>
         </div>
         <div class="playlist" id="playlist">
-            <div class="empty">Chưa có bài nào. Hãy chọn tệp, kéo thả, hoặc dán link YouTube / nhạc / phim ở thanh phía trên.</div>
+            <div class="empty">Chưa có bài nào. Hãy chọn tệp hoặc kéo thả nhạc/video vào đây.</div>
         </div>
     </div>
 
@@ -707,676 +851,423 @@
     <script>
         const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
         const EQ_LABELS = ['32Hz', '64Hz', '125Hz', '250Hz', '500Hz', '1kHz', '2kHz', '4kHz', '8kHz', '16kHz'];
+        const STORAGE_KEY = 'vangso_vuanh_twf_2026_cfg';
 
         const PRESETS = {
-            hifi: {
-                eq: [3, 2, 1, 0, -0.5, 0, 1, 2, 2.5, 3],
-                musicGain: 100, exciter: 25, musicHpf: 25,
-                echoLevel: 20, echoDelay: 200, echoRepeat: 30, pingPong: 45, reverbLevel: 18, reverbPre: 20,
-                micVol: 100, micBass: 1.5, micMid: 1, micTreble: 2, micHpf: 80, fbx: 2,
-                subGain: 3, subFreq: 95, masterTreble: 1.5, effectOnMusic: false
-            },
-            ktv_pro: {
-                eq: [2.5, 2, 0.5, -1, -1.5, -1, 0.5, 1.5, 2, 2.5],
-                musicGain: 95, exciter: 30, musicHpf: 30,
-                echoLevel: 44, echoDelay: 225, echoRepeat: 46, pingPong: 65, reverbLevel: 36, reverbPre: 26,
-                micVol: 118, micBass: 2.5, micMid: 2, micTreble: 3, micHpf: 90, fbx: 2,
-                subGain: 4, subFreq: 100, masterTreble: 2, effectOnMusic: false
-            },
-            bolero: {
-                eq: [3, 2.5, 1.5, 0.5, 0, 0.5, 1, 1.5, 2, 2],
-                musicGain: 95, exciter: 20, musicHpf: 28,
-                echoLevel: 50, echoDelay: 245, echoRepeat: 50, pingPong: 70, reverbLevel: 42, reverbPre: 30,
-                micVol: 120, micBass: 3, micMid: 2.5, micTreble: 2.5, micHpf: 85, fbx: 2,
-                subGain: 3.5, subFreq: 90, masterTreble: 1.5, effectOnMusic: false
-            },
-            remix_club: {
-                eq: [6.5, 5.5, 4, 1.5, -1, -0.5, 1, 2.5, 3.5, 4],
-                musicGain: 105, exciter: 45, musicHpf: 25,
-                echoLevel: 28, echoDelay: 185, echoRepeat: 35, pingPong: 75, reverbLevel: 25, reverbPre: 18,
-                micVol: 115, micBass: 1.5, micMid: 2.5, micTreble: 3.5, micHpf: 100, fbx: 3,
-                subGain: 7.5, subFreq: 110, masterTreble: 2.5, effectOnMusic: false
-            },
-            mc_speech: {
-                eq: [-3, -2, -1, 0, 1.5, 2, 1.5, 0, -1, -2],
-                musicGain: 75, exciter: 15, musicHpf: 45,
-                echoLevel: 12, echoDelay: 160, echoRepeat: 20, pingPong: 20, reverbLevel: 15, reverbPre: 15,
-                micVol: 125, micBass: 1, micMid: 3.5, micTreble: 3, micHpf: 110, fbx: 3,
-                subGain: 0, subFreq: 80, masterTreble: 1, effectOnMusic: false
-            },
-            flat: {
-                eq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                musicGain: 100, exciter: 0, musicHpf: 20,
-                echoLevel: 0, echoDelay: 200, echoRepeat: 0, pingPong: 0, reverbLevel: 0, reverbPre: 20,
-                micVol: 100, micBass: 0, micMid: 0, micTreble: 0, micHpf: 80, fbx: 0,
-                subGain: 0, subFreq: 95, masterTreble: 0, effectOnMusic: false
-            }
+            hifi: { eq: [3,2,1,0,-0.5,0,1,2,2.5,3], musicGain:100, exciter:25, musicHpf:25, echoLevel:20, echoDelay:200, echoRepeat:30, pingPong:45, reverbLevel:18, reverbPre:20, micVol:100, micBass:1.5, micMid:1, micTreble:2, micHpf:80, fbx:2, subGain:3, subFreq:95, masterTreble:1.5, effectOnMusic:false },
+            ktv_pro: { eq: [2.5,2,0.5,-1,-1.5,-1,0.5,1.5,2,2.5], musicGain:95, exciter:30, musicHpf:30, echoLevel:44, echoDelay:225, echoRepeat:46, pingPong:65, reverbLevel:36, reverbPre:26, micVol:118, micBass:2.5, micMid:2, micTreble:3, micHpf:90, fbx:2, subGain:4, subFreq:100, masterTreble:2, effectOnMusic:false },
+            bolero: { eq: [3,2.5,1.5,0.5,0,0.5,1,1.5,2,2], musicGain:95, exciter:20, musicHpf:28, echoLevel:50, echoDelay:245, echoRepeat:50, pingPong:70, reverbLevel:42, reverbPre:30, micVol:120, micBass:3, micMid:2.5, micTreble:2.5, micHpf:85, fbx:2, subGain:3.5, subFreq:90, masterTreble:1.5, effectOnMusic:false },
+            remix_club: { eq: [6.5,5.5,4,1.5,-1,-0.5,1,2.5,3.5,4], musicGain:105, exciter:45, musicHpf:25, echoLevel:28, echoDelay:185, echoRepeat:35, pingPong:75, reverbLevel:25, reverbPre:18, micVol:115, micBass:1.5, micMid:2.5, micTreble:3.5, micHpf:100, fbx:3, subGain:7.5, subFreq:110, masterTreble:2.5, effectOnMusic:false },
+            mc_speech: { eq: [-3,-2,-1,0,1.5,2,1.5,0,-1,-2], musicGain:75, exciter:15, musicHpf:45, echoLevel:12, echoDelay:160, echoRepeat:20, pingPong:20, reverbLevel:15, reverbPre:15, micVol:125, micBass:1, micMid:3.5, micTreble:3, micHpf:110, fbx:3, subGain:0, subFreq:80, masterTreble:1, effectOnMusic:false },
+            flat: { eq: [0,0,0,0,0,0,0,0,0,0], musicGain:100, exciter:0, musicHpf:20, echoLevel:0, echoDelay:200, echoRepeat:0, pingPong:0, reverbLevel:0, reverbPre:20, micVol:100, micBass:0, micMid:0, micTreble:0, micHpf:80, fbx:0, subGain:0, subFreq:95, masterTreble:0, effectOnMusic:false }
         };
 
-        const audio = document.getElementById('audio');
-        const videoPlayer = document.getElementById('videoPlayer');
-        const embedFrame = document.getElementById('embedFrame');
-        const mediaStage = document.getElementById('mediaStage');
-        const stageTitle = document.getElementById('stageTitle');
-        const closeStageBtn = document.getElementById('closeStageBtn');
+        const $ = id => document.getElementById(id);
+        const audio = $('audio'), videoPlayer = $('videoPlayer'), mediaStage = $('mediaStage');
+        const stageTitle = $('stageTitle'), statusBanner = $('statusBanner'), dropzone = $('dropzone');
+        const playlistEl = $('playlist'), playlistCount = $('playlistCount'), searchInput = $('searchInput');
+        const trackNameEl = $('trackName'), trackMetaEl = $('trackMeta');
+        const currentTimeEl = $('currentTime'), durationEl = $('duration'), seekBar = $('seekBar');
+        const volumeBar = $('volumeBar'), volPct = $('volPct'), playBtn = $('playBtn');
+        const shuffleBtn = $('shuffleBtn'), repeatBtn = $('repeatBtn'), speedSelect = $('speedSelect'), sleepSelect = $('sleepSelect');
+        const presetSelect = $('presetSelect'), micToggleBtn = $('micToggleBtn');
+        const vuBarL = $('vuBarL'), vuBarR = $('vuBarR'), vuDb = $('vuDb');
+        const dspStatusTxt = $('dspStatusTxt'), surStatusTxt = $('surStatusTxt') || $('latencyTxt');
 
-        const mediaUrlInput = document.getElementById('mediaUrlInput');
-        const playUrlBtn = document.getElementById('playUrlBtn');
-        const addUrlBtn = document.getElementById('addUrlBtn');
+        const musicGainSlider = $('musicGainSlider'), exciterSlider = $('exciterSlider'), musicHpfSlider = $('musicHpfSlider');
+        const echoLevelSlider = $('echoLevelSlider'), echoDelaySlider = $('echoDelaySlider'), echoRepeatSlider = $('echoRepeatSlider');
+        const pingPongSlider = $('pingPongSlider'), reverbLevelSlider = $('reverbLevelSlider'), reverbPreSlider = $('reverbPreSlider');
+        const micVolSlider = $('micVolSlider'), micBassSlider = $('micBassSlider'), micMidSlider = $('micMidSlider');
+        const micTrebleSlider = $('micTrebleSlider'), micHpfSlider = $('micHpfSlider');
+        const surWidthSlider = $('surWidthSlider'), surCenterSlider = $('surCenterSlider'), surRearSlider = $('surRearSlider'), surHeightSlider = $('surHeightSlider');
+        const subGainSlider = $('subGainSlider'), subFreqSlider = $('subFreqSlider'), masterTrebleSlider = $('masterTrebleSlider'), panSlider = $('panSlider');
+        const effectOnMusicToggle = $('effectOnMusicToggle'), compressorToggle = $('compressorToggle'), bypassToggle = $('bypassToggle'), surRotateToggle = $('surRotateToggle');
 
-        const pickFilesBtn = document.getElementById('pickFilesBtn');
-        const pickFolderBtn = document.getElementById('pickFolderBtn');
-        const micToggleBtn = document.getElementById('micToggleBtn');
-        const fileInput = document.getElementById('fileInput');
-        const folderInput = document.getElementById('folderInput');
-        const statusBanner = document.getElementById('statusBanner');
-        const dropzone = document.getElementById('dropzone');
-        const playlistEl = document.getElementById('playlist');
-        const playlistCount = document.getElementById('playlistCount');
-        const trackNameEl = document.getElementById('trackName');
-        const trackMetaEl = document.getElementById('trackMeta');
-        const currentTimeEl = document.getElementById('currentTime');
-        const durationEl = document.getElementById('duration');
-        const seekBar = document.getElementById('seekBar');
-        const volumeBar = document.getElementById('volumeBar');
-        const volPct = document.getElementById('volPct');
-        const playBtn = document.getElementById('playBtn');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const shuffleBtn = document.getElementById('shuffleBtn');
-        const repeatBtn = document.getElementById('repeatBtn');
-        const clearBtn = document.getElementById('clearBtn');
+        const canvas = $('visualizer'), ctx = canvas.getContext('2d');
+        const peakLevels = new Array(60).fill(0);
+        const eqSliders = [], eqValLabels = [];
 
-        const presetSelect = document.getElementById('presetSelect');
-        const resetDspBtn = document.getElementById('resetDspBtn');
-        const musicEqGrid = document.getElementById('musicEqGrid');
+        let tracks = [], currentIndex = -1, isShuffle = false, repeatMode = 0, isSeeking = false;
+        let fbxLevel = 2, surroundMode = '2.0', activeMode = 'audio';
+        let micStream = null, micSourceNode = null, rotateAngle = 0, rotateTimer = null, sleepTimer = null;
 
-        const musicGainSlider = document.getElementById('musicGainSlider');
-        const exciterSlider = document.getElementById('exciterSlider');
-        const musicHpfSlider = document.getElementById('musicHpfSlider');
-        const echoLevelSlider = document.getElementById('echoLevelSlider');
-        const echoDelaySlider = document.getElementById('echoDelaySlider');
-        const echoRepeatSlider = document.getElementById('echoRepeatSlider');
-        const pingPongSlider = document.getElementById('pingPongSlider');
-        const reverbLevelSlider = document.getElementById('reverbLevelSlider');
-        const reverbPreSlider = document.getElementById('reverbPreSlider');
-        const micVolSlider = document.getElementById('micVolSlider');
-        const micBassSlider = document.getElementById('micBassSlider');
-        const micMidSlider = document.getElementById('micMidSlider');
-        const micTrebleSlider = document.getElementById('micTrebleSlider');
-        const micHpfSlider = document.getElementById('micHpfSlider');
-        const subGainSlider = document.getElementById('subGainSlider');
-        const subFreqSlider = document.getElementById('subFreqSlider');
-        const masterTrebleSlider = document.getElementById('masterTrebleSlider');
-        const panSlider = document.getElementById('panSlider');
-
-        const effectOnMusicToggle = document.getElementById('effectOnMusicToggle');
-        const compressorToggle = document.getElementById('compressorToggle');
-        const bypassToggle = document.getElementById('bypassToggle');
-
-        const canvas = document.getElementById('visualizer');
-        const ctx = canvas.getContext('2d');
-
-        let tracks = [];
-        let currentIndex = -1;
-        let isShuffle = false;
-        let repeatMode = 0;
-        let isSeeking = false;
-        let fbxLevel = 2;
-        let micStream = null;
-        let micSourceNode = null;
-        let activeMode = 'audio'; // 'audio' | 'video' | 'embed'
-
-        // Web Audio DSP Nodes
-        let audioCtx, musicSourceNode, musicHpfNode, musicEqNodes = [], exciterDry, exciterWet, exciterShaper, musicGainNode, musicToFxSend;
+        let audioCtx, musicSourceNode, musicHpfNode, musicEqNodes = [], exciterDry, exciterWet, musicGainNode, musicToFxSend;
         let micHpfNode, fbxNotchNodes = [], micBassNode, micMidNode, micTrebleNode, micGainNode, micDryGain, micFxSend;
         let echoDelayL, echoDelayR, echoFeedbackL, echoFeedbackR, echoCrossL, echoCrossR, echoOutGain;
         let reverbPreDelay, convolverNode, reverbOutGain;
+        let surCenterNode, surRearDelayL, surRearDelayR, surRearGain, surHeightFilter, surHeightGain;
         let subFilterNode, masterTrebleNode, compressorNode, pannerNode, analyserNode, dataArray;
 
-        let peakLevels = new Array(60).fill(0);
-        const eqSliders = [];
-        const eqValLabels = [];
+        audio.volume = videoPlayer.volume = parseFloat(volumeBar.value);
 
-        audio.volume = parseFloat(volumeBar.value);
-        videoPlayer.volume = parseFloat(volumeBar.value);
-
-        // Tabs switching
+        // Tabs
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.tab-btn, .tab-panel').forEach(el => el.classList.remove('active'));
                 btn.classList.add('active');
-                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                $('tab-' + btn.dataset.tab).classList.add('active');
             });
         });
 
-        // FBX levels
-        document.querySelectorAll('.fbx-pill').forEach(pill => {
+        // Surround mode selector
+        document.querySelectorAll('#surroundModes .fbx-pill').forEach(pill => {
             pill.addEventListener('click', () => {
-                document.querySelectorAll('.fbx-pill').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('#surroundModes .fbx-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                surroundMode = pill.dataset.sur;
+                const map = {
+                    '2.0': [0, 0, 0, 0],
+                    '5.1': [55, 2, 45, 0],
+                    '7.1': [78, 2.5, 68, 25],
+                    '9.1.4': [95, 3, 82, 70]
+                }[surroundMode];
+                [surWidthSlider.value, surCenterSlider.value, surRearSlider.value, surHeightSlider.value] = map;
+                applyDspSettings();
+                showStatus(`Đã chuyển chế độ âm thanh vòm: ${surroundMode}`, false);
+            });
+        });
+
+        // FBX selector
+        document.querySelectorAll('#fbxLevels .fbx-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('#fbxLevels .fbx-pill').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 fbxLevel = parseInt(pill.dataset.fbx, 10);
                 applyDspSettings();
             });
         });
 
-        // Build 10-band EQ UI
+        // Build 10-band EQ
         EQ_FREQS.forEach((freq, i) => {
             const band = document.createElement('div');
             band.className = 'eq-band';
-
             const valSpan = document.createElement('span');
             valSpan.className = 'eq-val';
             valSpan.textContent = '0dB';
-
             const wrap = document.createElement('div');
             wrap.className = 'eq-slider-wrap';
-
             const slider = document.createElement('input');
-            slider.type = 'range';
-            slider.className = 'eq-slider';
-            slider.min = '-12';
-            slider.max = '12';
-            slider.step = '0.5';
-            slider.value = '0';
+            slider.type = 'range'; slider.className = 'eq-slider';
+            slider.min = '-12'; slider.max = '12'; slider.step = '0.5'; slider.value = '0';
             slider.addEventListener('input', () => {
                 const v = parseFloat(slider.value);
                 valSpan.textContent = `${v > 0 ? '+' : ''}${v}dB`;
                 applyDspSettings();
             });
-
             const label = document.createElement('span');
             label.className = 'eq-label';
             label.textContent = EQ_LABELS[i];
-
             wrap.appendChild(slider);
-            band.appendChild(valSpan);
-            band.appendChild(wrap);
-            band.appendChild(label);
-            musicEqGrid.appendChild(band);
-
+            band.append(valSpan, wrap, label);
+            $('musicEqGrid').appendChild(band);
             eqSliders.push(slider);
             eqValLabels.push(valSpan);
         });
 
-        function parseMediaUrl(rawUrl) {
-            const url = (rawUrl || '').trim();
-            if (!url) return null;
+        $('closeStageBtn').addEventListener('click', () => mediaStage.classList.remove('show'));
 
-            // YouTube (watch, youtu.be, shorts, music.youtube, embed)
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch) {
-                return {
-                    type: 'embed',
-                    source: 'YouTube',
-                    name: `YouTube Video (${ytMatch[1]})`,
-                    embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
-                    url
-                };
+        function makeExciterCurve(amount = 14) {
+            const n = 44100, c = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+                const x = (i * 2) / n - 1;
+                c[i] = ((1 + amount) * x) / (1 + amount * Math.abs(x));
             }
-
-            // YouTube Playlist
-            const ytListMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-            if (ytListMatch && url.includes('youtube')) {
-                return {
-                    type: 'embed',
-                    source: 'YouTube Playlist',
-                    name: `YouTube Playlist (${ytListMatch[1].slice(0, 8)}...)`,
-                    embedUrl: `https://www.youtube.com/embed/videoseries?list=${ytListMatch[1]}&autoplay=1`,
-                    url
-                };
-            }
-
-            // Direct Audio Link
-            if (/\.(mp3|wav|ogg|oga|flac|m4a|aac|opus|wma)(\?.*)?$/i.test(url)) {
-                const fileName = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'Nhạc trực tuyến';
-                return { type: 'audio', source: 'Audio URL', name: fileName.replace(/\.[^/.]+$/, ''), url };
-            }
-
-            // Direct Video Link
-            if (/\.(mp4|webm|ogv|mov|m3u8)(\?.*)?$/i.test(url)) {
-                const fileName = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'Video trực tuyến';
-                return { type: 'video', source: 'Video URL', name: fileName.replace(/\.[^/.]+$/, ''), url };
-            }
-
-            // SoundCloud embed
-            if (/soundcloud\.com\//i.test(url)) {
-                return {
-                    type: 'embed',
-                    source: 'SoundCloud',
-                    name: `SoundCloud Track`,
-                    embedUrl: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=true&visual=true`,
-                    url
-                };
-            }
-
-            // Vimeo embed
-            const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-            if (vimeoMatch) {
-                return {
-                    type: 'embed',
-                    source: 'Vimeo',
-                    name: `Vimeo Video (${vimeoMatch[1]})`,
-                    embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`,
-                    url
-                };
-            }
-
-            // Any other link -> try direct embed iframe
-            return {
-                type: 'embed',
-                source: 'Link ngoài',
-                name: url.replace(/^https?:\/\//, '').slice(0, 48),
-                embedUrl: url,
-                url
-            };
+            return c;
         }
 
-        function addUrlToPlaylist(autoPlay = false) {
-            const parsed = parseMediaUrl(mediaUrlInput.value);
-            if (!parsed) {
-                showStatus('Vui lòng dán một đường link YouTube, nhạc hoặc phim hợp lệ.', true);
-                return;
-            }
-            const idx = tracks.length;
-            tracks.push({
-                name: parsed.name,
-                url: parsed.url,
-                embedUrl: parsed.embedUrl || null,
-                type: parsed.type,
-                source: parsed.source,
-                size: 0
-            });
-            mediaUrlInput.value = '';
-            renderPlaylist();
-            showStatus(`Đã thêm từ ${parsed.source}: ${parsed.name}`, false);
-            if (autoPlay || currentIndex === -1) {
-                loadTrack(idx, true);
-            }
-        }
-
-        playUrlBtn.addEventListener('click', () => addUrlToPlaylist(true));
-        addUrlBtn.addEventListener('click', () => addUrlToPlaylist(false));
-        mediaUrlInput.addEventListener('keydown', e => {
-            if (e.key === 'Enter') addUrlToPlaylist(true);
-        });
-
-        closeStageBtn.addEventListener('click', () => {
-            mediaStage.classList.remove('show');
-        });
-
-        function makeExciterCurve(amount = 20) {
-            const samples = 44100;
-            const curve = new Float32Array(samples);
-            for (let i = 0; i < samples; ++i) {
-                const x = (i * 2) / samples - 1;
-                curve[i] = ((1 + amount) * x) / (1 + amount * Math.abs(x));
-            }
-            return curve;
-        }
-
-        function createHallImpulse(ctx, duration = 2.4, decay = 2.6) {
-            const length = Math.floor(ctx.sampleRate * duration);
-            const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+        function createHallImpulse(ctx, duration = 2.3, decay = 2.6) {
+            const len = Math.floor(ctx.sampleRate * duration);
+            const buf = ctx.createBuffer(2, len, ctx.sampleRate);
             for (let ch = 0; ch < 2; ch++) {
-                const data = impulse.getChannelData(ch);
-                for (let i = 0; i < length; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
-                }
+                const d = buf.getChannelData(ch);
+                for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
             }
-            return impulse;
+            return buf;
         }
 
         function setupAudioGraph() {
             if (audioCtx) return;
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC({ latencyHint: 'interactive' });
+
             try {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) return;
-                audioCtx = new AudioContextClass();
-
                 musicSourceNode = audioCtx.createMediaElementSource(audio);
-                musicHpfNode = audioCtx.createBiquadFilter();
-                musicHpfNode.type = 'highpass';
-                musicHpfNode.frequency.value = 25;
-
-                musicEqNodes = EQ_FREQS.map(freq => {
-                    const f = audioCtx.createBiquadFilter();
-                    f.type = 'peaking';
-                    f.frequency.value = freq;
-                    f.Q.value = 1.4;
-                    f.gain.value = 0;
-                    return f;
-                });
-
-                const exciterFilter = audioCtx.createBiquadFilter();
-                exciterFilter.type = 'highpass';
-                exciterFilter.frequency.value = 3200;
-                exciterShaper = audioCtx.createWaveShaper();
-                exciterShaper.curve = makeExciterCurve(14);
-                exciterShaper.oversample = '2x';
-                exciterDry = audioCtx.createGain();
-                exciterWet = audioCtx.createGain();
-
-                musicGainNode = audioCtx.createGain();
-                musicToFxSend = audioCtx.createGain();
-
-                let mChain = musicSourceNode;
-                mChain.connect(musicHpfNode);
-                mChain = musicHpfNode;
-                for (const eq of musicEqNodes) {
-                    mChain.connect(eq);
-                    mChain = eq;
-                }
-                mChain.connect(exciterDry);
-                mChain.connect(exciterFilter);
-                exciterFilter.connect(exciterShaper);
-                exciterShaper.connect(exciterWet);
-
-                exciterDry.connect(musicGainNode);
-                exciterWet.connect(musicGainNode);
-                musicGainNode.connect(musicToFxSend);
-
-                micHpfNode = audioCtx.createBiquadFilter();
-                micHpfNode.type = 'highpass';
-                micHpfNode.frequency.value = 85;
-
-                fbxNotchNodes = [2500, 4000, 6300, 8000].map(freq => {
-                    const notch = audioCtx.createBiquadFilter();
-                    notch.type = 'notch';
-                    notch.frequency.value = freq;
-                    notch.Q.value = 14;
-                    return notch;
-                });
-
-                micBassNode = audioCtx.createBiquadFilter();
-                micBassNode.type = 'lowshelf';
-                micBassNode.frequency.value = 160;
-
-                micMidNode = audioCtx.createBiquadFilter();
-                micMidNode.type = 'peaking';
-                micMidNode.frequency.value = 1400;
-                micMidNode.Q.value = 1.1;
-
-                micTrebleNode = audioCtx.createBiquadFilter();
-                micTrebleNode.type = 'highshelf';
-                micTrebleNode.frequency.value = 5500;
-
-                micGainNode = audioCtx.createGain();
-                micDryGain = audioCtx.createGain();
-                micFxSend = audioCtx.createGain();
-
-                let micChain = micHpfNode;
-                for (const notch of fbxNotchNodes) {
-                    micChain.connect(notch);
-                    micChain = notch;
-                }
-                micChain.connect(micBassNode);
-                micBassNode.connect(micMidNode);
-                micMidNode.connect(micTrebleNode);
-                micTrebleNode.connect(micGainNode);
-                micGainNode.connect(micDryGain);
-                micGainNode.connect(micFxSend);
-
-                const fxBusIn = audioCtx.createGain();
-                musicToFxSend.connect(fxBusIn);
-                micFxSend.connect(fxBusIn);
-
-                echoDelayL = audioCtx.createDelay(1.0);
-                echoDelayR = audioCtx.createDelay(1.0);
-                echoFeedbackL = audioCtx.createGain();
-                echoFeedbackR = audioCtx.createGain();
-                echoCrossL = audioCtx.createGain();
-                echoCrossR = audioCtx.createGain();
-                const echoTone = audioCtx.createBiquadFilter();
-                echoTone.type = 'lowpass';
-                echoTone.frequency.value = 4200;
-
-                const echoMerger = audioCtx.createChannelMerger(2);
-                echoOutGain = audioCtx.createGain();
-
-                fxBusIn.connect(echoTone);
-                echoTone.connect(echoDelayL);
-                echoTone.connect(echoDelayR);
-
-                echoDelayL.connect(echoFeedbackL);
-                echoFeedbackL.connect(echoDelayL);
-                echoDelayR.connect(echoFeedbackR);
-                echoFeedbackR.connect(echoDelayR);
-
-                echoDelayL.connect(echoCrossR);
-                echoCrossR.connect(echoDelayR);
-                echoDelayR.connect(echoCrossL);
-                echoCrossL.connect(echoDelayL);
-
-                echoDelayL.connect(echoMerger, 0, 0);
-                echoDelayR.connect(echoMerger, 0, 1);
-                echoMerger.connect(echoOutGain);
-
-                reverbPreDelay = audioCtx.createDelay(0.5);
-                convolverNode = audioCtx.createConvolver();
-                convolverNode.buffer = createHallImpulse(audioCtx, 2.3, 2.6);
-                reverbOutGain = audioCtx.createGain();
-
-                fxBusIn.connect(reverbPreDelay);
-                reverbPreDelay.connect(convolverNode);
-                convolverNode.connect(reverbOutGain);
-
-                const mainSum = audioCtx.createGain();
-                musicGainNode.connect(mainSum);
-                micDryGain.connect(mainSum);
-                echoOutGain.connect(mainSum);
-                reverbOutGain.connect(mainSum);
-
-                subFilterNode = audioCtx.createBiquadFilter();
-                subFilterNode.type = 'lowshelf';
-                subFilterNode.frequency.value = 95;
-
-                masterTrebleNode = audioCtx.createBiquadFilter();
-                masterTrebleNode.type = 'highshelf';
-                masterTrebleNode.frequency.value = 9000;
-
-                compressorNode = audioCtx.createDynamicsCompressor();
-                compressorNode.threshold.value = -12;
-                compressorNode.knee.value = 16;
-                compressorNode.ratio.value = 5;
-                compressorNode.attack.value = 0.004;
-                compressorNode.release.value = 0.15;
-
-                pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
-
-                analyserNode = audioCtx.createAnalyser();
-                analyserNode.fftSize = 256;
-                analyserNode.smoothingTimeConstant = 0.82;
-                dataArray = new Uint8Array(analyserNode.frequencyBinCount);
-
-                mainSum.connect(subFilterNode);
-                subFilterNode.connect(masterTrebleNode);
-                masterTrebleNode.connect(compressorNode);
-                if (pannerNode) {
-                    compressorNode.connect(pannerNode);
-                    pannerNode.connect(analyserNode);
-                } else {
-                    compressorNode.connect(analyserNode);
-                }
-                analyserNode.connect(audioCtx.destination);
-
-                applyDspSettings();
             } catch (err) {
-                console.warn('Vang So DSP init error:', err);
+                console.warn('MediaElementSource error:', err);
+                showStatus('Trình duyệt chặn Web Audio DSP trên tệp này. Đang chuyển sang phát trực tiếp.', true);
+                audioCtx = null;
+                return;
             }
+            musicHpfNode = audioCtx.createBiquadFilter();
+            musicHpfNode.type = 'highpass';
+
+            musicEqNodes = EQ_FREQS.map(freq => {
+                const f = audioCtx.createBiquadFilter();
+                f.type = 'peaking'; f.frequency.value = freq; f.Q.value = 1.4;
+                return f;
+            });
+
+            const exciterFilter = audioCtx.createBiquadFilter();
+            exciterFilter.type = 'highpass'; exciterFilter.frequency.value = 3200;
+            const exciterShaper = audioCtx.createWaveShaper();
+            exciterShaper.curve = makeExciterCurve(14);
+            exciterShaper.oversample = '2x';
+            exciterDry = audioCtx.createGain();
+            exciterWet = audioCtx.createGain();
+            musicGainNode = audioCtx.createGain();
+            musicToFxSend = audioCtx.createGain();
+
+            let chain = musicSourceNode;
+            chain.connect(musicHpfNode); chain = musicHpfNode;
+            musicEqNodes.forEach(eq => { chain.connect(eq); chain = eq; });
+            chain.connect(exciterDry);
+            chain.connect(exciterFilter);
+            exciterFilter.connect(exciterShaper);
+            exciterShaper.connect(exciterWet);
+            exciterDry.connect(musicGainNode);
+            exciterWet.connect(musicGainNode);
+            musicGainNode.connect(musicToFxSend);
+
+            micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass';
+            fbxNotchNodes = [2500, 4000, 6300, 8000].map(freq => {
+                const n = audioCtx.createBiquadFilter(); n.type = 'notch'; n.frequency.value = freq; n.Q.value = 14; return n;
+            });
+            micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160;
+            micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1;
+            micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500;
+            micGainNode = audioCtx.createGain(); micDryGain = audioCtx.createGain(); micFxSend = audioCtx.createGain();
+
+            let mc = micHpfNode;
+            fbxNotchNodes.forEach(n => { mc.connect(n); mc = n; });
+            mc.connect(micBassNode); micBassNode.connect(micMidNode); micMidNode.connect(micTrebleNode);
+            micTrebleNode.connect(micGainNode); micGainNode.connect(micDryGain); micGainNode.connect(micFxSend);
+
+            const fxBus = audioCtx.createGain();
+            musicToFxSend.connect(fxBus); micFxSend.connect(fxBus);
+
+            const echoTone = audioCtx.createBiquadFilter(); echoTone.type = 'lowpass'; echoTone.frequency.value = 4200;
+            echoDelayL = audioCtx.createDelay(1.0); echoDelayR = audioCtx.createDelay(1.0);
+            echoFeedbackL = audioCtx.createGain(); echoFeedbackR = audioCtx.createGain();
+            echoCrossL = audioCtx.createGain(); echoCrossR = audioCtx.createGain();
+            const echoMerger = audioCtx.createChannelMerger(2); echoOutGain = audioCtx.createGain();
+
+            fxBus.connect(echoTone); echoTone.connect(echoDelayL); echoTone.connect(echoDelayR);
+            echoDelayL.connect(echoFeedbackL); echoFeedbackL.connect(echoDelayL);
+            echoDelayR.connect(echoFeedbackR); echoFeedbackR.connect(echoDelayR);
+            echoDelayL.connect(echoCrossR); echoCrossR.connect(echoDelayR);
+            echoDelayR.connect(echoCrossL); echoCrossL.connect(echoDelayL);
+            echoDelayL.connect(echoMerger, 0, 0); echoDelayR.connect(echoMerger, 0, 1);
+            echoMerger.connect(echoOutGain);
+
+            reverbPreDelay = audioCtx.createDelay(0.5);
+            convolverNode = audioCtx.createConvolver();
+            convolverNode.buffer = createHallImpulse(audioCtx);
+            reverbOutGain = audioCtx.createGain();
+            fxBus.connect(reverbPreDelay); reverbPreDelay.connect(convolverNode); convolverNode.connect(reverbOutGain);
+
+            const mainSum = audioCtx.createGain();
+            musicGainNode.connect(mainSum); micDryGain.connect(mainSum);
+            echoOutGain.connect(mainSum); reverbOutGain.connect(mainSum);
+
+            surCenterNode = audioCtx.createBiquadFilter(); surCenterNode.type = 'peaking'; surCenterNode.frequency.value = 1800; surCenterNode.Q.value = 0.9;
+            surRearDelayL = audioCtx.createDelay(0.1); surRearDelayR = audioCtx.createDelay(0.1);
+            const surMerger = audioCtx.createChannelMerger(2); surRearGain = audioCtx.createGain();
+            surHeightFilter = audioCtx.createBiquadFilter(); surHeightFilter.type = 'highpass'; surHeightFilter.frequency.value = 4800;
+            surHeightGain = audioCtx.createGain();
+
+            subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf';
+            masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'highshelf'; masterTrebleNode.frequency.value = 9000;
+            compressorNode = audioCtx.createDynamicsCompressor();
+            compressorNode.knee.value = 16; compressorNode.attack.value = 0.004; compressorNode.release.value = 0.15;
+            pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+            analyserNode = audioCtx.createAnalyser(); analyserNode.fftSize = 256; analyserNode.smoothingTimeConstant = 0.82;
+            dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+            mainSum.connect(surCenterNode); surCenterNode.connect(subFilterNode);
+            mainSum.connect(surRearDelayL); mainSum.connect(surRearDelayR);
+            surRearDelayL.connect(surMerger, 0, 0); surRearDelayR.connect(surMerger, 0, 1);
+            surMerger.connect(surRearGain); surRearGain.connect(subFilterNode);
+            mainSum.connect(surHeightFilter); surHeightFilter.connect(surHeightGain); surHeightGain.connect(subFilterNode);
+
+            subFilterNode.connect(masterTrebleNode); masterTrebleNode.connect(compressorNode);
+            if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(analyserNode); }
+            else { compressorNode.connect(analyserNode); }
+            analyserNode.connect(audioCtx.destination);
+            applyDspSettings();
         }
 
         function applyDspSettings() {
             const bypass = bypassToggle.checked;
+            const mg = +musicGainSlider.value, ex = +exciterSlider.value, mhpf = +musicHpfSlider.value;
+            const el = +echoLevelSlider.value, ed = +echoDelaySlider.value, er = +echoRepeatSlider.value, pp = +pingPongSlider.value;
+            const rl = +reverbLevelSlider.value, rp = +reverbPreSlider.value;
+            const mv = +micVolSlider.value, mb = +micBassSlider.value, mm = +micMidSlider.value, mt = +micTrebleSlider.value, mihpf = +micHpfSlider.value;
+            const sw = +surWidthSlider.value, sc = +surCenterSlider.value, sr = +surRearSlider.value, sh = +surHeightSlider.value;
+            const sg = +subGainSlider.value, sf = +subFreqSlider.value, mtr = +masterTrebleSlider.value, pan = +panSlider.value;
 
-            const musicGainPct = parseInt(musicGainSlider.value, 10);
-            const exciterPct = parseInt(exciterSlider.value, 10);
-            const musicHpf = parseInt(musicHpfSlider.value, 10);
-
-            const echoLevelPct = parseInt(echoLevelSlider.value, 10);
-            const echoDelayMs = parseInt(echoDelaySlider.value, 10);
-            const echoRepeatPct = parseInt(echoRepeatSlider.value, 10);
-            const pingPongPct = parseInt(pingPongSlider.value, 10);
-            const reverbLevelPct = parseInt(reverbLevelSlider.value, 10);
-            const reverbPreMs = parseInt(reverbPreSlider.value, 10);
-
-            const micVolPct = parseInt(micVolSlider.value, 10);
-            const micBassDb = parseFloat(micBassSlider.value);
-            const micMidDb = parseFloat(micMidSlider.value);
-            const micTrebleDb = parseFloat(micTrebleSlider.value);
-            const micHpf = parseInt(micHpfSlider.value, 10);
-
-            const subGainDb = parseFloat(subGainSlider.value);
-            const subFreq = parseInt(subFreqSlider.value, 10);
-            const masterTrebleDb = parseFloat(masterTrebleSlider.value);
-            const pan = parseFloat(panSlider.value);
-
-            document.getElementById('musicGainVal').textContent = `${musicGainPct}%`;
-            document.getElementById('exciterVal').textContent = `${exciterPct}%`;
-            document.getElementById('musicHpfVal').textContent = `${musicHpf} Hz`;
-
-            document.getElementById('echoLevelVal').textContent = `${echoLevelPct}%`;
-            document.getElementById('echoDelayVal').textContent = `${echoDelayMs} ms`;
-            document.getElementById('echoRepeatVal').textContent = `${echoRepeatPct}%`;
-            document.getElementById('pingPongVal').textContent = `${pingPongPct}%`;
-            document.getElementById('reverbLevelVal').textContent = `${reverbLevelPct}%`;
-            document.getElementById('reverbPreVal').textContent = `${reverbPreMs} ms`;
-
-            document.getElementById('micVolVal').textContent = `${micVolPct}%`;
-            document.getElementById('micBassVal').textContent = `${micBassDb > 0 ? '+' : ''}${micBassDb.toFixed(1)} dB`;
-            document.getElementById('micMidVal').textContent = `${micMidDb > 0 ? '+' : ''}${micMidDb.toFixed(1)} dB`;
-            document.getElementById('micTrebleVal').textContent = `${micTrebleDb > 0 ? '+' : ''}${micTrebleDb.toFixed(1)} dB`;
-            document.getElementById('micHpfVal').textContent = `${micHpf} Hz`;
-
-            document.getElementById('subGainVal').textContent = `${subGainDb > 0 ? '+' : ''}${subGainDb.toFixed(1)} dB`;
-            document.getElementById('subFreqVal').textContent = `${subFreq} Hz`;
-            document.getElementById('masterTrebleVal').textContent = `${masterTrebleDb > 0 ? '+' : ''}${masterTrebleDb.toFixed(1)} dB`;
-            document.getElementById('panVal').textContent = pan === 0 ? 'C' : (pan < 0 ? `L${Math.round(Math.abs(pan)*100)}` : `R${Math.round(pan*100)}`);
+            $('musicGainVal').textContent = `${mg}%`; $('exciterVal').textContent = `${ex}%`; $('musicHpfVal').textContent = `${mhpf} Hz`;
+            $('echoLevelVal').textContent = `${el}%`; $('echoDelayVal').textContent = `${ed} ms`; $('echoRepeatVal').textContent = `${er}%`;
+            $('pingPongVal').textContent = `${pp}%`; $('reverbLevelVal').textContent = `${rl}%`; $('reverbPreVal').textContent = `${rp} ms`;
+            $('micVolVal').textContent = `${mv}%`;
+            $('micBassVal').textContent = `${mb>0?'+':''}${mb.toFixed(1)} dB`;
+            $('micMidVal').textContent = `${mm>0?'+':''}${mm.toFixed(1)} dB`;
+            $('micTrebleVal').textContent = `${mt>0?'+':''}${mt.toFixed(1)} dB`;
+            $('micHpfVal').textContent = `${mihpf} Hz`;
+            $('surWidthVal').textContent = `${sw}%`; $('surCenterVal').textContent = `${sc>0?'+':''}${sc.toFixed(1)} dB`;
+            $('surRearVal').textContent = `${sr}%`; $('surHeightVal').textContent = `${sh}%`;
+            $('subGainVal').textContent = `${sg>0?'+':''}${sg.toFixed(1)} dB`; $('subFreqVal').textContent = `${sf} Hz`;
+            $('masterTrebleVal').textContent = `${mtr>0?'+':''}${mtr.toFixed(1)} dB`;
+            $('panVal').textContent = pan === 0 ? 'C' : (pan < 0 ? `L${Math.round(-pan*100)}` : `R${Math.round(pan*100)}`);
+            dspStatusTxt.textContent = bypass ? 'DSP: BYPASS' : 'DSP: HOẠT ĐỘNG';
+            if (surStatusTxt && surStatusTxt.id === 'surStatusTxt') surStatusTxt.textContent = bypass ? '2.0' : surroundMode;
 
             if (!audioCtx) return;
-
-            musicHpfNode.frequency.value = bypass ? 20 : musicHpf;
-            musicEqNodes.forEach((node, i) => {
-                node.gain.value = bypass ? 0 : parseFloat(eqSliders[i].value);
-            });
-            exciterDry.gain.value = 1;
-            exciterWet.gain.value = bypass ? 0 : (exciterPct / 100) * 0.28;
-            musicGainNode.gain.value = musicGainPct / 100;
+            musicHpfNode.frequency.value = bypass ? 20 : mhpf;
+            musicEqNodes.forEach((n, i) => n.gain.value = bypass ? 0 : +eqSliders[i].value);
+            exciterWet.gain.value = bypass ? 0 : (ex / 100) * 0.28;
+            musicGainNode.gain.value = mg / 100;
             musicToFxSend.gain.value = (!bypass && effectOnMusicToggle.checked) ? 0.65 : 0;
 
-            micHpfNode.frequency.value = bypass ? 20 : micHpf;
-            const activeNotches = bypass ? 0 : fbxLevel;
-            fbxNotchNodes.forEach((notch, idx) => {
-                if (idx < activeNotches) {
-                    notch.type = 'notch';
-                    notch.Q.value = fbxLevel === 3 ? 8 : 14;
-                } else {
-                    notch.type = 'allpass';
-                }
+            micHpfNode.frequency.value = bypass ? 20 : mihpf;
+            fbxNotchNodes.forEach((n, idx) => {
+                if (!bypass && idx < fbxLevel) { n.type = 'notch'; n.Q.value = fbxLevel === 3 ? 8 : 14; }
+                else n.type = 'allpass';
             });
-            micBassNode.gain.value = bypass ? 0 : micBassDb;
-            micMidNode.gain.value = bypass ? 0 : micMidDb;
-            micTrebleNode.gain.value = bypass ? 0 : micTrebleDb;
-            micGainNode.gain.value = micVolPct / 100;
-            micDryGain.gain.value = 1;
-            micFxSend.gain.value = bypass ? 0 : 1;
+            micBassNode.gain.value = bypass ? 0 : mb; micMidNode.gain.value = bypass ? 0 : mm; micTrebleNode.gain.value = bypass ? 0 : mt;
+            micGainNode.gain.value = mv / 100; micFxSend.gain.value = bypass ? 0 : 1;
 
-            const delaySec = echoDelayMs / 1000;
-            const ppRatio = pingPongPct / 100;
-            echoDelayL.delayTime.value = delaySec;
-            echoDelayR.delayTime.value = delaySec * (1 + ppRatio * 0.28);
+            const dSec = ed / 1000, ppR = pp / 100, fb = (er / 100) * 0.72;
+            echoDelayL.delayTime.value = dSec; echoDelayR.delayTime.value = dSec * (1 + ppR * 0.28);
+            echoFeedbackL.gain.value = echoFeedbackR.gain.value = fb * (1 - ppR * 0.55);
+            echoCrossL.gain.value = echoCrossR.gain.value = fb * (ppR * 0.55);
+            echoOutGain.gain.value = bypass ? 0 : (el / 100) * 0.85;
+            reverbPreDelay.delayTime.value = (micStream && $('lowLatencyMicToggle')?.checked) ? 0 : (rp / 1000);
+            reverbOutGain.gain.value = bypass ? 0 : (rl / 100) * 0.75;
 
-            const fbTotal = (echoRepeatPct / 100) * 0.72;
-            echoFeedbackL.gain.value = fbTotal * (1 - ppRatio * 0.55);
-            echoFeedbackR.gain.value = fbTotal * (1 - ppRatio * 0.55);
-            echoCrossL.gain.value = fbTotal * (ppRatio * 0.55);
-            echoCrossR.gain.value = fbTotal * (ppRatio * 0.55);
-            echoOutGain.gain.value = bypass ? 0 : (echoLevelPct / 100) * 0.85;
+            const activeSur = !bypass && surroundMode !== '2.0';
+            surCenterNode.gain.value = activeSur ? sc : 0;
+            surRearDelayL.delayTime.value = 0.012 + (sw / 100) * 0.022;
+            surRearDelayR.delayTime.value = 0.016 + (sw / 100) * 0.028;
+            surRearGain.gain.value = activeSur ? (sr / 100) * 0.55 : 0;
+            surHeightGain.gain.value = activeSur ? (sh / 100) * 0.45 : 0;
 
-            reverbPreDelay.delayTime.value = reverbPreMs / 1000;
-            reverbOutGain.gain.value = bypass ? 0 : (reverbLevelPct / 100) * 0.75;
-
-            subFilterNode.frequency.value = subFreq;
-            subFilterNode.gain.value = bypass ? 0 : subGainDb;
-            masterTrebleNode.gain.value = bypass ? 0 : masterTrebleDb;
-
-            if (compressorToggle.checked && !bypass) {
-                compressorNode.threshold.value = -12;
-                compressorNode.ratio.value = 5;
-            } else {
-                compressorNode.threshold.value = 0;
-                compressorNode.ratio.value = 1;
-            }
-
-            if (pannerNode) pannerNode.pan.value = bypass ? 0 : pan;
+            subFilterNode.frequency.value = sf; subFilterNode.gain.value = bypass ? 0 : sg;
+            masterTrebleNode.gain.value = bypass ? 0 : mtr;
+            compressorNode.threshold.value = (compressorToggle.checked && !bypass) ? -12 : 0;
+            compressorNode.ratio.value = (compressorToggle.checked && !bypass) ? 5 : 1;
+            if (pannerNode && !surRotateToggle.checked) pannerNode.pan.value = bypass ? 0 : pan;
         }
 
         function applyPreset(name) {
             const p = PRESETS[name] || PRESETS.hifi;
-            p.eq.forEach((v, i) => {
-                eqSliders[i].value = v;
-                eqValLabels[i].textContent = `${v > 0 ? '+' : ''}${v}dB`;
-            });
-            musicGainSlider.value = p.musicGain;
-            exciterSlider.value = p.exciter;
-            musicHpfSlider.value = p.musicHpf;
-
-            echoLevelSlider.value = p.echoLevel;
-            echoDelaySlider.value = p.echoDelay;
-            echoRepeatSlider.value = p.echoRepeat;
-            pingPongSlider.value = p.pingPong;
-            reverbLevelSlider.value = p.reverbLevel;
-            reverbPreSlider.value = p.reverbPre;
-
-            micVolSlider.value = p.micVol;
-            micBassSlider.value = p.micBass;
-            micMidSlider.value = p.micMid;
-            micTrebleSlider.value = p.micTreble;
-            micHpfSlider.value = p.micHpf;
-
+            p.eq.forEach((v, i) => { eqSliders[i].value = v; eqValLabels[i].textContent = `${v>0?'+':''}${v}dB`; });
+            musicGainSlider.value = p.musicGain; exciterSlider.value = p.exciter; musicHpfSlider.value = p.musicHpf;
+            echoLevelSlider.value = p.echoLevel; echoDelaySlider.value = p.echoDelay; echoRepeatSlider.value = p.echoRepeat;
+            pingPongSlider.value = p.pingPong; reverbLevelSlider.value = p.reverbLevel; reverbPreSlider.value = p.reverbPre;
+            micVolSlider.value = p.micVol; micBassSlider.value = p.micBass; micMidSlider.value = p.micMid; micTrebleSlider.value = p.micTreble; micHpfSlider.value = p.micHpf;
             fbxLevel = p.fbx;
-            document.querySelectorAll('.fbx-pill').forEach(pill => {
-                pill.classList.toggle('active', parseInt(pill.dataset.fbx, 10) === fbxLevel);
-            });
-
-            subGainSlider.value = p.subGain;
-            subFreqSlider.value = p.subFreq;
-            masterTrebleSlider.value = p.masterTreble;
+            document.querySelectorAll('#fbxLevels .fbx-pill').forEach(pill => pill.classList.toggle('active', +pill.dataset.fbx === fbxLevel));
+            subGainSlider.value = p.subGain; subFreqSlider.value = p.subFreq; masterTrebleSlider.value = p.masterTreble;
             effectOnMusicToggle.checked = p.effectOnMusic;
-
             applyDspSettings();
         }
 
+        function saveConfig() {
+            const cfg = {
+                preset: presetSelect.value, surroundMode, fbxLevel,
+                eq: eqSliders.map(s => +s.value),
+                musicGain: +musicGainSlider.value, exciter: +exciterSlider.value, musicHpf: +musicHpfSlider.value,
+                echoLevel: +echoLevelSlider.value, echoDelay: +echoDelaySlider.value, echoRepeat: +echoRepeatSlider.value,
+                pingPong: +pingPongSlider.value, reverbLevel: +reverbLevelSlider.value, reverbPre: +reverbPreSlider.value,
+                micVol: +micVolSlider.value, micBass: +micBassSlider.value, micMid: +micMidSlider.value, micTreble: +micTrebleSlider.value, micHpf: +micHpfSlider.value,
+                surWidth: +surWidthSlider.value, surCenter: +surCenterSlider.value, surRear: +surRearSlider.value, surHeight: +surHeightSlider.value,
+                subGain: +subGainSlider.value, subFreq: +subFreqSlider.value, masterTreble: +masterTrebleSlider.value, pan: +panSlider.value,
+                effectOnMusic: effectOnMusicToggle.checked, compressor: compressorToggle.checked, bypass: bypassToggle.checked
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+            showStatus('Đã lưu cấu hình Vang Số & Surround vào trình duyệt.', false);
+        }
+
+        function loadConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) { applyPreset('hifi'); return; }
+                const c = JSON.parse(raw);
+                presetSelect.value = c.preset || 'hifi';
+                surroundMode = c.surroundMode || '2.0';
+                fbxLevel = typeof c.fbxLevel === 'number' ? c.fbxLevel : 2;
+                (c.eq || []).forEach((v, i) => { if (eqSliders[i]) { eqSliders[i].value = v; eqValLabels[i].textContent = `${v>0?'+':''}${v}dB`; } });
+                musicGainSlider.value = c.musicGain ?? 100; exciterSlider.value = c.exciter ?? 25; musicHpfSlider.value = c.musicHpf ?? 25;
+                echoLevelSlider.value = c.echoLevel ?? 20; echoDelaySlider.value = c.echoDelay ?? 200; echoRepeatSlider.value = c.echoRepeat ?? 30;
+                pingPongSlider.value = c.pingPong ?? 45; reverbLevelSlider.value = c.reverbLevel ?? 18; reverbPreSlider.value = c.reverbPre ?? 20;
+                micVolSlider.value = c.micVol ?? 100; micBassSlider.value = c.micBass ?? 1.5; micMidSlider.value = c.micMid ?? 1; micTrebleSlider.value = c.micTreble ?? 2; micHpfSlider.value = c.micHpf ?? 80;
+                surWidthSlider.value = c.surWidth ?? 0; surCenterSlider.value = c.surCenter ?? 0; surRearSlider.value = c.surRear ?? 0; surHeightSlider.value = c.surHeight ?? 0;
+                subGainSlider.value = c.subGain ?? 3; subFreqSlider.value = c.subFreq ?? 95; masterTrebleSlider.value = c.masterTreble ?? 1.5; panSlider.value = c.pan ?? 0;
+                effectOnMusicToggle.checked = !!c.effectOnMusic; compressorToggle.checked = c.compressor !== false; bypassToggle.checked = !!c.bypass;
+                document.querySelectorAll('#surroundModes .fbx-pill').forEach(p => p.classList.toggle('active', p.dataset.sur === surroundMode));
+                document.querySelectorAll('#fbxLevels .fbx-pill').forEach(p => p.classList.toggle('active', +p.dataset.fbx === fbxLevel));
+                applyDspSettings();
+            } catch { applyPreset('hifi'); }
+        }
+
         presetSelect.addEventListener('change', () => applyPreset(presetSelect.value));
-        resetDspBtn.addEventListener('click', () => {
-            presetSelect.value = 'hifi';
-            panSlider.value = 0;
-            bypassToggle.checked = false;
-            compressorToggle.checked = true;
+        $('saveDspBtn').addEventListener('click', saveConfig);
+        $('resetDspBtn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            presetSelect.value = 'hifi'; surroundMode = '2.0'; panSlider.value = 0;
+            bypassToggle.checked = false; compressorToggle.checked = true;
+            surWidthSlider.value = surCenterSlider.value = surRearSlider.value = surHeightSlider.value = 0;
+            document.querySelectorAll('#surroundModes .fbx-pill').forEach(p => p.classList.toggle('active', p.dataset.sur === '2.0'));
             applyPreset('hifi');
+            showStatus('Đã khôi phục cài đặt mặc định Hi-Fi Studio.', false);
         });
 
-        [
-            musicGainSlider, exciterSlider, musicHpfSlider,
-            echoLevelSlider, echoDelaySlider, echoRepeatSlider, pingPongSlider, reverbLevelSlider, reverbPreSlider,
-            micVolSlider, micBassSlider, micMidSlider, micTrebleSlider, micHpfSlider,
-            subGainSlider, subFreqSlider, masterTrebleSlider, panSlider,
-            effectOnMusicToggle, compressorToggle, bypassToggle
-        ].forEach(el => {
-            el.addEventListener('input', applyDspSettings);
-            el.addEventListener('change', applyDspSettings);
+        [musicGainSlider, exciterSlider, musicHpfSlider, echoLevelSlider, echoDelaySlider, echoRepeatSlider, pingPongSlider, reverbLevelSlider, reverbPreSlider,
+         micVolSlider, micBassSlider, micMidSlider, micTrebleSlider, micHpfSlider, surWidthSlider, surCenterSlider, surRearSlider, surHeightSlider,
+         subGainSlider, subFreqSlider, masterTrebleSlider, panSlider, effectOnMusicToggle, compressorToggle, bypassToggle
+        ].forEach(el => { el.addEventListener('input', applyDspSettings); el.addEventListener('change', applyDspSettings); });
+
+        surRotateToggle.addEventListener('change', () => {
+            if (surRotateToggle.checked) {
+                if (rotateTimer) clearInterval(rotateTimer);
+                rotateTimer = setInterval(() => {
+                    if (!pannerNode || bypassToggle.checked) return;
+                    rotateAngle += 0.06;
+                    pannerNode.pan.value = Math.sin(rotateAngle) * 0.85;
+                }, 80);
+            } else {
+                if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
+                applyDspSettings();
+            }
         });
 
-        applyPreset('hifi');
+        speedSelect.addEventListener('change', () => {
+            const rate = parseFloat(speedSelect.value);
+            audio.playbackRate = videoPlayer.playbackRate = rate;
+        });
+
+        sleepSelect.addEventListener('change', () => {
+            if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+            const mins = parseInt(sleepSelect.value, 10);
+            if (mins > 0) {
+                showStatus(`Đã hẹn giờ tự động dừng nhạc sau ${mins} phút.`, false);
+                sleepTimer = setTimeout(() => {
+                    audio.pause(); videoPlayer.pause();
+                    sleepSelect.value = '0';
+                    showStatus('Hết giờ hẹn — đã tự động dừng phát.', false);
+                }, mins * 60000);
+            }
+        });
 
         micToggleBtn.addEventListener('click', async () => {
             if (micStream) {
                 micStream.getTracks().forEach(t => t.stop());
                 if (micSourceNode) { micSourceNode.disconnect(); micSourceNode = null; }
                 micStream = null;
-                micToggleBtn.textContent = '🎙 Bật Micro Hát Live';
+                micToggleBtn.textContent = '🎙 Bật Micro (Zero-Lag)';
                 micToggleBtn.classList.remove('mic-on');
+                $('latencyTxt').textContent = '~0ms';
                 showStatus('Đã tắt kênh Micro hát live.', false);
                 return;
             }
@@ -1384,15 +1275,28 @@
                 setupAudioGraph();
                 if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
                 micStream = await navigator.mediaDevices.getUserMedia({
-                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        latency: 0,
+                        channelCount: 1
+                    }
                 });
                 micSourceNode = audioCtx.createMediaStreamSource(micStream);
                 micSourceNode.connect(micHpfNode);
-                micToggleBtn.textContent = '🔴 Đang Bật Micro (Nhấn để tắt)';
+                if ($('lowLatencyMicToggle').checked) {
+                    reverbPreDelay.delayTime.value = 0;
+                    echoDelayL.delayTime.value = Math.min(echoDelayL.delayTime.value, 0.09);
+                    echoDelayR.delayTime.value = Math.min(echoDelayR.delayTime.value, 0.11);
+                }
+                const baseLat = Math.round(((audioCtx.baseLatency || 0) + (audioCtx.outputLatency || 0)) * 1000);
+                $('latencyTxt').textContent = baseLat > 0 ? `~${baseLat}ms` : 'LOW-LAT';
+                micToggleBtn.textContent = '🔴 Đang Bật Micro (Zero-Lag)';
                 micToggleBtn.classList.add('mic-on');
-                showStatus('Micro đã kết nối qua Vang Số (Echo + Reverb + Chống hú FBX đang hoạt động).', false);
-            } catch (err) {
-                showStatus('Không thể mở Micro: Vui lòng cấp quyền Micro trên trình duyệt (HTTPS hoặc localhost).', true);
+                showStatus(`Micro Zero-Lag đã bật (Độ trễ hệ thống: ${baseLat > 0 ? baseLat + 'ms' : 'tối thiểu'}).`, false);
+            } catch {
+                showStatus('Không thể mở Micro: Hãy cấp quyền Micro trên trình duyệt (HTTPS/localhost).', true);
             }
         });
 
@@ -1401,105 +1305,77 @@
             statusBanner.classList.toggle('warn', isWarn);
             statusBanner.classList.add('show');
         }
+        const fmtTime = s => (!isFinite(s) || s < 0) ? '0:00' : `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`;
+        const fmtSize = b => !b ? '' : (b >= 1048576 ? `${(b/1048576).toFixed(1)} MB` : `${Math.round(b/1024)} KB`);
+        const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-        function formatTime(sec) {
-            if (!isFinite(sec) || sec < 0) return '0:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${m}:${s.toString().padStart(2, '0')}`;
-        }
-
-        function formatSize(bytes) {
-            if (!bytes) return '';
-            const mb = bytes / (1024 * 1024);
-            return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
-        }
-
-        function detectLocalFileType(file) {
+        function detectType(file) {
             if (!file || !file.name) return null;
-            if (file.type && file.type.startsWith('video/')) return 'video';
-            if (/\.(mp4|webm|ogv|mov|mkv)$/i.test(file.name)) return 'video';
-            if (file.type && file.type.startsWith('audio/')) return 'audio';
-            if (/\.(mp3|wav|ogg|oga|flac|m4a|aac|wma|opus|3gp|amr|aiff|alac)$/i.test(file.name)) return 'audio';
+            if ((file.type && file.type.startsWith('video/')) || /\.(mp4|webm|ogv|mov|mkv)$/i.test(file.name)) return 'video';
+            if ((file.type && file.type.startsWith('audio/')) || /\.(mp3|wav|ogg|oga|flac|m4a|aac|wma|opus|3gp|amr|aiff|alac)$/i.test(file.name)) return 'audio';
             return null;
         }
 
         function drawVisualizer() {
             requestAnimationFrame(drawVisualizer);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const bars = peakLevels.length;
-            const gap = 3;
-            const barWidth = (canvas.width - gap * (bars - 1)) / bars;
-
+            const bars = peakLevels.length, gap = 3, bw = (canvas.width - gap * (bars - 1)) / bars;
             if (analyserNode && dataArray) analyserNode.getByteFrequencyData(dataArray);
+            const active = (!audio.paused) || Boolean(micStream);
+            let sumL = 0, sumR = 0;
 
-            const isActive = (!audio.paused) || Boolean(micStream);
+            if (vizMode === 'wave' && analyserNode) {
+                if (!waveArray) waveArray = new Uint8Array(analyserNode.fftSize);
+                analyserNode.getByteTimeDomainData(waveArray);
+                ctx.beginPath();
+                ctx.lineWidth = 2.4;
+                ctx.strokeStyle = '#4cc9f0';
+                const step = canvas.width / waveArray.length;
+                for (let i = 0; i < waveArray.length; i++) {
+                    const v = active ? waveArray[i] / 128.0 : 1.0;
+                    const y = (v * canvas.height) / 2;
+                    if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * step, y);
+                }
+                ctx.stroke();
+            }
+
             for (let i = 0; i < bars; i++) {
                 let norm = 0.04;
-                if (analyserNode && dataArray && isActive) {
+                if (analyserNode && dataArray && active) {
                     const idx = Math.min(dataArray.length - 1, Math.floor((i / bars) * (dataArray.length * 0.85)));
                     norm = Math.max(0.04, dataArray[idx] / 255);
+                    if (i < bars / 2) sumL += norm; else sumR += norm;
                 }
-
-                if (norm > peakLevels[i]) peakLevels[i] = norm;
-                else peakLevels[i] = Math.max(0.04, peakLevels[i] - 0.012);
-
-                const h = norm * (canvas.height - 14);
-                const x = i * (barWidth + gap);
-                const y = canvas.height - h;
-
-                const grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
-                grad.addColorStop(0, '#00b4d8');
-                grad.addColorStop(0.55, '#4cc9f0');
-                grad.addColorStop(0.82, '#ffd166');
-                grad.addColorStop(1, '#f72585');
-                ctx.fillStyle = grad;
-                ctx.fillRect(x, y, barWidth, h);
-
-                const peakY = canvas.height - peakLevels[i] * (canvas.height - 14) - 3;
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x, peakY, barWidth, 2);
+                peakLevels[i] = norm > peakLevels[i] ? norm : Math.max(0.04, peakLevels[i] - 0.012);
+                if (vizMode === 'wave') continue;
+                const h = norm * (canvas.height - 14), x = i * (bw + gap);
+                const g = ctx.createLinearGradient(0, canvas.height, 0, 0);
+                g.addColorStop(0, '#00b4d8'); g.addColorStop(0.55, '#4cc9f0'); g.addColorStop(0.82, '#ffd166'); g.addColorStop(1, '#f72585');
+                ctx.fillStyle = g;
+                if (vizMode === 'mirror') {
+                    const mh = h * 0.9, cy = canvas.height / 2;
+                    ctx.fillRect(x, cy - mh / 2, bw, mh);
+                } else {
+                    ctx.fillRect(x, canvas.height - h, bw, h);
+                    ctx.fillStyle = '#fff'; ctx.fillRect(x, canvas.height - peakLevels[i] * (canvas.height - 14) - 3, bw, 2);
+                }
             }
+            const lvlL = Math.min(100, (sumL / (bars / 2)) * 130), lvlR = Math.min(100, (sumR / (bars / 2)) * 130);
+            vuBarL.style.width = `${active ? lvlL : 0}%`;
+            vuBarR.style.width = `${active ? lvlR : 0}%`;
+            const avg = Math.max(lvlL, lvlR) / 100;
+            vuDb.textContent = (!active || avg < 0.01) ? '-∞ dB' : `${(20 * Math.log10(avg)).toFixed(1)} dB`;
         }
-        drawVisualizer();
 
-        function addFiles(fileList) {
-            const rawFiles = Array.from(fileList || []);
-            if (!rawFiles.length) {
-                showStatus('Không có tệp nào được chọn.', true);
-                return;
-            }
-
-            const valid = [];
-            for (const f of rawFiles) {
-                const t = detectLocalFileType(f);
-                if (t) valid.push({ file: f, type: t });
-            }
-
-            if (!valid.length) {
-                showStatus(`Đã chọn ${rawFiles.length} tệp nhưng không có định dạng nhạc/video hỗ trợ.`, true);
-                return;
-            }
-
+        function addFiles(list) {
+            const valid = Array.from(list || []).map(f => ({ file: f, type: detectType(f) })).filter(x => x.type);
+            if (!valid.length) { showStatus('Không có định dạng nhạc/video được hỗ trợ.', true); return; }
             valid.sort((a, b) => (a.file.webkitRelativePath || a.file.name).localeCompare(b.file.webkitRelativePath || b.file.name, 'vi'));
-
-            const startIdx = tracks.length;
-            for (const item of valid) {
-                tracks.push({
-                    name: item.file.name.replace(/\.[^/.]+$/, ''),
-                    size: item.file.size,
-                    type: item.type,
-                    source: item.type === 'video' ? 'Video' : 'Local',
-                    url: URL.createObjectURL(item.file),
-                    embedUrl: null
-                });
-            }
-
+            const start = tracks.length;
+            valid.forEach(item => tracks.push({ name: item.file.name.replace(/\.[^/.]+$/, ''), size: item.file.size, type: item.type, url: URL.createObjectURL(item.file) }));
             renderPlaylist();
             showStatus(`Đã thêm ${valid.length} mục vào danh sách phát.`, false);
-            if (currentIndex === -1) loadTrack(startIdx, true);
-            else updateMeta();
+            if (currentIndex === -1) loadTrack(start, true); else updateMeta();
         }
 
         function updateMeta() {
@@ -1507,7 +1383,7 @@
             if (currentIndex >= 0 && tracks[currentIndex]) {
                 const t = tracks[currentIndex];
                 trackNameEl.textContent = t.name;
-                trackMetaEl.textContent = `${currentIndex + 1} / ${tracks.length} • ${t.source}${t.size ? ' • ' + formatSize(t.size) : ''}`;
+                trackMetaEl.textContent = `${currentIndex + 1} / ${tracks.length} • ${t.type === 'video' ? 'Video' : 'Audio'} • ${fmtSize(t.size)}`;
             } else {
                 trackNameEl.textContent = 'Chưa chọn bài nào';
                 trackMetaEl.textContent = `${tracks.length} bài trong danh sách`;
@@ -1515,239 +1391,316 @@
         }
 
         function renderPlaylist() {
+            const q = searchInput.value.trim().toLowerCase();
             if (!tracks.length) {
-                playlistEl.innerHTML = '<div class="empty">Chưa có bài nào. Hãy chọn tệp, kéo thả, hoặc dán link YouTube / nhạc / phim ở thanh phía trên.</div>';
-                updateMeta();
+                playlistEl.innerHTML = '<div class="empty">Chưa có bài nào. Hãy chọn tệp hoặc kéo thả nhạc/video vào đây.</div>';
+                updateMeta(); return;
+            }
+            const filtered = tracks.map((t, idx) => ({ t, idx })).filter(x => !q || x.t.name.toLowerCase().includes(q));
+            if (!filtered.length) {
+                playlistEl.innerHTML = '<div class="empty">Không tìm thấy bài hát phù hợp.</div>';
                 return;
             }
             playlistEl.innerHTML = '';
-            tracks.forEach((t, idx) => {
+            filtered.forEach(({ t, idx }) => {
                 const div = document.createElement('div');
                 div.className = 'track-item' + (idx === currentIndex ? ' active' : '');
-                const badgeClass = t.type === 'embed' ? 'track-badge yt' : 'track-badge';
-                div.innerHTML = `<span class="track-title"><span class="${badgeClass}">${escapeHtml(t.source || 'Audio')}</span>${idx + 1}. ${escapeHtml(t.name)}</span><span class="track-size">${t.size ? formatSize(t.size) : 'Link'}</span>`;
+                div.innerHTML = `<span class="track-title"><span class="track-badge">${t.type === 'video' ? 'Video' : 'Audio'}</span>${idx + 1}. ${esc(t.name)}</span><span class="track-size">${fmtSize(t.size)}</span>`;
                 div.addEventListener('click', () => loadTrack(idx, true));
                 playlistEl.appendChild(div);
             });
             updateMeta();
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        async function loadTrack(index, autoplay = false) {
-            if (index < 0 || index >= tracks.length) return;
-            currentIndex = index;
-            const track = tracks[index];
-
-            // Stop all current playback
-            audio.pause();
-            videoPlayer.pause();
-            embedFrame.src = 'about:blank';
-            embedFrame.classList.remove('show');
-            videoPlayer.classList.remove('show');
-
-            activeMode = track.type || 'audio';
-
-            if (activeMode === 'embed') {
+        async function loadTrack(idx, autoplay = false) {
+            if (idx < 0 || idx >= tracks.length) return;
+            currentIndex = idx; const t = tracks[idx];
+            audio.pause(); videoPlayer.pause();
+            activeMode = t.type;
+            if (activeMode === 'video') {
                 mediaStage.classList.add('show');
-                stageTitle.textContent = `Đang phát: ${track.name} (${track.source})`;
-                embedFrame.src = track.embedUrl;
-                embedFrame.classList.add('show');
-                playBtn.textContent = '⏸ Đang nhúng';
-                currentTimeEl.textContent = '--:--';
-                durationEl.textContent = '--:--';
-                seekBar.value = 0;
-            } else if (activeMode === 'video') {
-                mediaStage.classList.add('show');
-                stageTitle.textContent = `Đang phát Video: ${track.name}`;
-                videoPlayer.src = track.url;
-                videoPlayer.classList.add('show');
+                stageTitle.textContent = `Đang phát Video: ${t.name}`;
+                videoPlayer.src = t.url;
+                videoPlayer.load();
+                videoPlayer.playbackRate = +speedSelect.value;
                 if (autoplay) {
-                    try { await videoPlayer.play(); } catch (e) {}
+                    try { await videoPlayer.play(); }
+                    catch (err) { showStatus('Video đã nạp. Nhấn ▶ Phát để bắt đầu.', false); }
                 }
             } else {
                 mediaStage.classList.remove('show');
-                audio.src = track.url;
+                audio.src = t.url;
+                audio.load();
+                audio.playbackRate = +speedSelect.value;
                 if (autoplay) {
                     try {
                         setupAudioGraph();
                         if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
                         await audio.play();
-                    } catch (e) {
-                        showStatus('Đã nạp bài vào danh sách. Nhấn ▶ Phát để bắt đầu nghe.', false);
+                    } catch (err) {
+                        console.warn('Audio play fallback:', err);
+                        showStatus('Đã nạp bài. Nhấn ▶ Phát để bắt đầu.', false);
                     }
                 }
             }
-
             renderPlaylist();
         }
 
-        pickFilesBtn.addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
-        pickFolderBtn.addEventListener('click', () => { folderInput.value = ''; folderInput.click(); });
-        fileInput.addEventListener('change', e => addFiles(e.target.files));
-        folderInput.addEventListener('change', e => addFiles(e.target.files));
+        searchInput.addEventListener('input', renderPlaylist);
+        $('pickFilesBtn').addEventListener('click', () => { $('fileInput').value = ''; $('fileInput').click(); });
+        $('pickFolderBtn').addEventListener('click', () => { $('folderInput').value = ''; $('folderInput').click(); });
+        $('fileInput').addEventListener('change', e => addFiles(e.target.files));
+        $('folderInput').addEventListener('change', e => addFiles(e.target.files));
 
         playBtn.addEventListener('click', async () => {
             if (!tracks.length) return;
             if (currentIndex === -1) { await loadTrack(0, true); return; }
-
-            if (activeMode === 'embed') {
-                mediaStage.classList.add('show');
-                return;
-            }
-            if (activeMode === 'video') {
-                if (videoPlayer.paused) await videoPlayer.play();
-                else videoPlayer.pause();
-                return;
-            }
-            if (audio.paused) {
-                setupAudioGraph();
-                if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
-                await audio.play();
-            } else {
-                audio.pause();
-            }
+            const el = activeMode === 'video' ? videoPlayer : audio;
+            if (el.paused) {
+                if (activeMode === 'audio') { try { setupAudioGraph(); if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume(); } catch {} }
+                await el.play();
+            } else el.pause();
         });
 
-        function getNextIndex() {
-            if (!tracks.length) return -1;
-            if (isShuffle && tracks.length > 1) {
-                let next = currentIndex;
-                while (next === currentIndex) next = Math.floor(Math.random() * tracks.length);
-                return next;
-            }
-            if (currentIndex + 1 < tracks.length) return currentIndex + 1;
-            return repeatMode === 1 ? 0 : -1;
-        }
+        const getNext = () => !tracks.length ? -1 : (isShuffle && tracks.length > 1 ? ((n) => { while (n === currentIndex) n = Math.floor(Math.random() * tracks.length); return n; })(currentIndex) : (currentIndex + 1 < tracks.length ? currentIndex + 1 : (repeatMode === 1 ? 0 : -1)));
+        const getPrev = () => !tracks.length ? -1 : (((activeMode === 'video' ? videoPlayer : audio).currentTime > 3) ? currentIndex : (currentIndex - 1 >= 0 ? currentIndex - 1 : (repeatMode === 1 ? tracks.length - 1 : 0)));
 
-        function getPrevIndex() {
-            if (!tracks.length) return -1;
-            const cur = activeMode === 'video' ? videoPlayer.currentTime : audio.currentTime;
-            if (cur > 3) return currentIndex;
-            if (currentIndex - 1 >= 0) return currentIndex - 1;
-            return repeatMode === 1 ? tracks.length - 1 : 0;
-        }
-
-        nextBtn.addEventListener('click', () => { const next = getNextIndex(); if (next !== -1) loadTrack(next, true); });
-        prevBtn.addEventListener('click', () => {
-            const prev = getPrevIndex();
-            if (prev !== -1) {
-                if (prev === currentIndex) {
-                    if (activeMode === 'video') videoPlayer.currentTime = 0;
-                    else audio.currentTime = 0;
-                } else loadTrack(prev, true);
-            }
-        });
-
+        $('nextBtn').addEventListener('click', () => { const n = getNext(); if (n !== -1) loadTrack(n, true); });
+        $('prevBtn').addEventListener('click', () => { const p = getPrev(); if (p !== -1) { if (p === currentIndex) (activeMode === 'video' ? videoPlayer : audio).currentTime = 0; else loadTrack(p, true); } });
         shuffleBtn.addEventListener('click', () => { isShuffle = !isShuffle; shuffleBtn.classList.toggle('active', isShuffle); });
-        repeatBtn.addEventListener('click', () => {
-            repeatMode = (repeatMode + 1) % 3;
-            repeatBtn.classList.toggle('active', repeatMode !== 0);
-            repeatBtn.textContent = repeatMode === 2 ? '🔂' : '🔁';
-        });
+        repeatBtn.addEventListener('click', () => { repeatMode = (repeatMode + 1) % 3; repeatBtn.classList.toggle('active', repeatMode !== 0); repeatBtn.textContent = repeatMode === 2 ? '🔂' : '🔁'; });
 
-        clearBtn.addEventListener('click', () => {
-            audio.pause(); audio.removeAttribute('src');
-            videoPlayer.pause(); videoPlayer.removeAttribute('src');
-            embedFrame.src = 'about:blank';
+        $('clearBtn').addEventListener('click', () => {
+            audio.pause(); audio.removeAttribute('src'); videoPlayer.pause(); videoPlayer.removeAttribute('src');
             mediaStage.classList.remove('show');
-            tracks.forEach(t => { if (t.url && t.url.startsWith('blob:')) URL.revokeObjectURL(t.url); });
-            tracks = [];
-            currentIndex = -1;
-            seekBar.value = 0;
-            currentTimeEl.textContent = '0:00';
-            durationEl.textContent = '0:00';
-            statusBanner.classList.remove('show');
-            renderPlaylist();
+            tracks.forEach(t => { if (t.url.startsWith('blob:')) URL.revokeObjectURL(t.url); });
+            tracks = []; currentIndex = -1; seekBar.value = 0; currentTimeEl.textContent = durationEl.textContent = '0:00';
+            statusBanner.classList.remove('show'); renderPlaylist();
         });
 
         [audio, videoPlayer].forEach(el => {
-            el.addEventListener('play', () => { playBtn.textContent = '⏸ Tạm dừng'; });
-            el.addEventListener('pause', () => { if (activeMode !== 'embed') playBtn.textContent = '▶ Phát'; });
-            el.addEventListener('loadedmetadata', () => {
-                if ((el === audio && activeMode === 'audio') || (el === videoPlayer && activeMode === 'video')) {
-                    durationEl.textContent = formatTime(el.duration);
-                }
-            });
-            el.addEventListener('timeupdate', () => {
-                if ((el === audio && activeMode === 'audio') || (el === videoPlayer && activeMode === 'video')) {
-                    currentTimeEl.textContent = formatTime(el.currentTime);
-                    if (!isSeeking && el.duration) seekBar.value = Math.round((el.currentTime / el.duration) * 1000);
-                }
-            });
-            el.addEventListener('ended', () => {
-                if (repeatMode === 2) { el.currentTime = 0; el.play(); return; }
-                const next = getNextIndex();
-                if (next !== -1) loadTrack(next, true);
+            el.addEventListener('play', () => playBtn.textContent = '⏸ Tạm dừng');
+            el.addEventListener('pause', () => playBtn.textContent = '▶ Phát');
+            el.addEventListener('loadedmetadata', () => { if ((el === videoPlayer) === (activeMode === 'video')) durationEl.textContent = fmtTime(el.duration); });
+            el.addEventListener('timeupdate', () => { if ((el === videoPlayer) === (activeMode === 'video')) { currentTimeEl.textContent = fmtTime(el.currentTime); if (!isSeeking && el.duration) seekBar.value = Math.round((el.currentTime / el.duration) * 1000); } });
+            el.addEventListener('ended', () => { if (repeatMode === 2) { el.currentTime = 0; el.play(); return; } const n = getNext(); if (n !== -1) loadTrack(n, true); });
+            el.addEventListener('error', () => {
+                const code = el.error ? el.error.code : 0;
+                const map = {
+                    1: 'Bị hủy tải tệp (MEDIA_ERR_ABORTED).',
+                    2: 'Lỗi mạng hoặc không đọc được luồng tệp.',
+                    3: 'Lỗi giải mã âm thanh/video (codec không hỗ trợ).',
+                    4: 'Định dạng tệp không được trình duyệt hỗ trợ.'
+                };
+                showStatus(`Không mở được tệp: ${map[code] || 'Lỗi không xác định'}. Hãy thử chuyển sang Bypass hoặc tệp MP3/WAV/M4A.`, true);
             });
         });
 
-        seekBar.addEventListener('input', () => {
-            isSeeking = true;
-            const target = activeMode === 'video' ? videoPlayer : audio;
-            if (target.duration) currentTimeEl.textContent = formatTime((seekBar.value / 1000) * target.duration);
-        });
-        seekBar.addEventListener('change', () => {
-            const target = activeMode === 'video' ? videoPlayer : audio;
-            if (target.duration) target.currentTime = (seekBar.value / 1000) * target.duration;
-            isSeeking = false;
-        });
-
-        volumeBar.addEventListener('input', () => {
-            const v = parseFloat(volumeBar.value);
-            audio.volume = v;
-            videoPlayer.volume = v;
-            volPct.textContent = `${Math.round(v * 100)}%`;
-        });
+        seekBar.addEventListener('input', () => { isSeeking = true; const el = activeMode === 'video' ? videoPlayer : audio; if (el.duration) currentTimeEl.textContent = fmtTime((seekBar.value / 1000) * el.duration); });
+        seekBar.addEventListener('change', () => { const el = activeMode === 'video' ? videoPlayer : audio; if (el.duration) el.currentTime = (seekBar.value / 1000) * el.duration; isSeeking = false; });
+        volumeBar.addEventListener('input', () => { const v = +volumeBar.value; audio.volume = videoPlayer.volume = v; volPct.textContent = `${Math.round(v * 100)}%`; });
 
         ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); }));
         ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
-
-        async function collectDroppedEntries(dataTransfer) {
-            const items = Array.from(dataTransfer.items || []);
-            const files = [];
-            const readEntry = (entry) => new Promise(resolve => {
-                if (!entry) return resolve();
-                if (entry.isFile) entry.file(f => { files.push(f); resolve(); }, () => resolve());
-                else if (entry.isDirectory) {
-                    const reader = entry.createReader();
-                    const readAll = () => reader.readEntries(async entries => {
-                        if (!entries.length) return resolve();
-                        for (const ent of entries) await readEntry(ent);
-                        readAll();
-                    }, () => resolve());
-                    readAll();
-                } else resolve();
-            });
-            if (items.length && typeof items[0].webkitGetAsEntry === 'function') {
-                const entries = items.map(it => it.webkitGetAsEntry()).filter(Boolean);
-                if (entries.length) {
-                    for (const ent of entries) await readEntry(ent);
-                    return files;
-                }
-            }
-            return Array.from(dataTransfer.files || []);
-        }
-
         dropzone.addEventListener('drop', async e => {
             if (!e.dataTransfer) return;
-            const files = await collectDroppedEntries(e.dataTransfer);
-            addFiles(files);
+            const items = Array.from(e.dataTransfer.items || []), files = [];
+            const walk = entry => new Promise(res => {
+                if (!entry) return res();
+                if (entry.isFile) entry.file(f => { files.push(f); res(); }, res);
+                else if (entry.isDirectory) {
+                    const r = entry.createReader();
+                    const read = () => r.readEntries(async es => { if (!es.length) return res(); for (const en of es) await walk(en); read(); }, res);
+                    read();
+                } else res();
+            });
+            if (items.length && typeof items[0].webkitGetAsEntry === 'function') {
+                for (const it of items) await walk(it.webkitGetAsEntry());
+                addFiles(files);
+            } else addFiles(e.dataTransfer.files);
         });
 
         window.addEventListener('keydown', e => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
             if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
-            else if (e.code === 'ArrowRight') {
-                const target = activeMode === 'video' ? videoPlayer : audio;
-                if (target.duration) target.currentTime = Math.min(target.duration, target.currentTime + 5);
-            } else if (e.code === 'ArrowLeft') {
-                const target = activeMode === 'video' ? videoPlayer : audio;
-                if (target.duration) target.currentTime = Math.max(0, target.currentTime - 5);
+            else if (e.code === 'ArrowRight') { const el = activeMode === 'video' ? videoPlayer : audio; if (el.duration) el.currentTime = Math.min(el.duration, el.currentTime + 5); }
+            else if (e.code === 'ArrowLeft') { const el = activeMode === 'video' ? videoPlayer : audio; if (el.duration) el.currentTime = Math.max(0, el.currentTime - 5); }
+        });
+
+        
+        // === 2026 PRO FEATURES ===
+        let vizMode = 'bars';
+        let abPointA = null, abPointB = null;
+        let micGateSlider = $('micGateSlider');
+        let waveArray = null;
+
+        document.querySelectorAll('[data-viz]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-viz]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                vizMode = btn.dataset.viz;
+            });
+        });
+
+        // A-B Loop
+        const updateAbUi = () => {
+            if (abPointA !== null && abPointB !== null) $('abStatus').textContent = `Lặp: ${fmtTime(abPointA)} → ${fmtTime(abPointB)}`;
+            else if (abPointA !== null) $('abStatus').textContent = `A: ${fmtTime(abPointA)}`;
+            else $('abStatus').textContent = '';
+        };
+        $('abSetABtn').addEventListener('click', () => {
+            const el = activeMode === 'video' ? videoPlayer : audio;
+            abPointA = el.currentTime; abPointB = null;
+            updateAbUi();
+        });
+        $('abSetBBtn').addEventListener('click', () => {
+            const el = activeMode === 'video' ? videoPlayer : audio;
+            if (abPointA !== null && el.currentTime > abPointA + 0.5) {
+                abPointB = el.currentTime;
+                updateAbUi();
             }
         });
+        $('abClearBtn').addEventListener('click', () => {
+            abPointA = abPointB = null; updateAbUi();
+        });
+        [audio, videoPlayer].forEach(el => {
+            el.addEventListener('timeupdate', () => {
+                if (abPointA !== null && abPointB !== null && el.currentTime >= abPointB) {
+                    el.currentTime = abPointA;
+                }
+            });
+        });
+
+        // Key / Tone Shift (±4 semitones)
+        $('keySelect').addEventListener('change', () => {
+            const semis = parseFloat($('keySelect').value);
+            const speed = parseFloat(speedSelect.value);
+            const ratio = Math.pow(2, semis / 12);
+            audio.preservesPitch = videoPlayer.preservesPitch = false;
+            audio.playbackRate = videoPlayer.playbackRate = speed * ratio;
+            if (semis === 0) {
+                audio.preservesPitch = videoPlayer.preservesPitch = true;
+                audio.playbackRate = videoPlayer.playbackRate = speed;
+            }
+            showStatus(`Đã chỉnh Tone nhạc: ${semis > 0 ? '+' : ''}${semis} bán âm`, false);
+        });
+
+        // Noise Gate UI
+        micGateSlider.addEventListener('input', () => {
+            const v = +micGateSlider.value;
+            $('micGateVal').textContent = v === 0 ? 'Tắt' : `-${70 - Math.round(v * 0.4)} dB`;
+        });
+
+
+        // Export / Import DSP JSON Preset
+        $('exportDspBtn').addEventListener('click', () => {
+            saveConfig();
+            const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+            const blob = new Blob([raw], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `vang-so-vuanh-twf-${presetSelect.value}-2026.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showStatus('Đã xuất tệp cấu hình Vang Số (.json).', false);
+        });
+        $('importDspBtn').addEventListener('click', () => { $('importJsonInput').value = ''; $('importJsonInput').click(); });
+        $('importJsonInput').addEventListener('change', async e => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            try {
+                const txt = await f.text();
+                JSON.parse(txt);
+                localStorage.setItem(STORAGE_KEY, txt);
+                loadConfig();
+                showStatus(`Đã nạp cấu hình thành công từ: ${f.name}`, false);
+            } catch {
+                showStatus('Tệp JSON cấu hình không hợp lệ.', true);
+            }
+        });
+
+        // Flagship Pro 2026 Dynamics & Matrix DSP controls
+        const dynIds = ['compThreshSlider','compRatioSlider','deesserSlider','loudnessSlider','mainDelaySlider','subPhaseSlider','stereoWidthSlider','ceilingSlider'];
+        let deesserNode = null, mainDelayNode = null;
+
+        function ensureFlagshipNodes() {
+            if (!audioCtx || deesserNode) return;
+            deesserNode = audioCtx.createBiquadFilter();
+            deesserNode.type = 'peaking';
+            deesserNode.frequency.value = 6800;
+            deesserNode.Q.value = 3.2;
+            mainDelayNode = audioCtx.createDelay(0.2);
+            mainDelayNode.delayTime.value = 0;
+            if (masterTrebleNode && compressorNode) {
+                try {
+                    masterTrebleNode.disconnect();
+                    masterTrebleNode.connect(deesserNode);
+                    deesserNode.connect(mainDelayNode);
+                    mainDelayNode.connect(compressorNode);
+                } catch {}
+            }
+        }
+
+        function updateFlagshipDsp() {
+            const ct = +$('compThreshSlider').value;
+            const cr = +$('compRatioSlider').value;
+            const de = +$('deesserSlider').value;
+            const ld = +$('loudnessSlider').value;
+            const md = +$('mainDelaySlider').value;
+            const sp = +$('subPhaseSlider').value;
+            const sw = +$('stereoWidthSlider').value;
+            const ce = +$('ceilingSlider').value;
+
+            $('compThreshVal').textContent = `${ct} dB`;
+            $('compRatioVal').textContent = `${cr.toFixed(1)}:1`;
+            $('deesserVal').textContent = `${de}%`;
+            $('loudnessVal').textContent = `${ld}%`;
+            $('mainDelayVal').textContent = `${md.toFixed(1)} ms`;
+            $('subPhaseVal').textContent = `${sp}°`;
+            $('stereoWidthVal').textContent = `${sw}%`;
+            $('ceilingVal').textContent = `${ce.toFixed(1)} dB`;
+
+            if (!audioCtx) return;
+            ensureFlagshipNodes();
+            if (compressorNode && !bypassToggle.checked) {
+                compressorNode.threshold.value = ct;
+                compressorNode.ratio.value = compressorToggle.checked ? cr : 1;
+            }
+            if (deesserNode) {
+                deesserNode.gain.value = bypassToggle.checked ? 0 : -(de / 100) * 9;
+            }
+            if (mainDelayNode) {
+                mainDelayNode.delayTime.value = bypassToggle.checked ? 0 : md / 1000;
+            }
+            if (subFilterNode && !bypassToggle.checked) {
+                const phaseFactor = Math.cos((sp * Math.PI) / 180);
+                subFilterNode.gain.value = (+subGainSlider.value) * phaseFactor;
+            }
+            if (musicGainNode && !bypassToggle.checked) {
+                const baseGain = (+musicGainSlider.value) / 100;
+                const boost = (ld / 100) * 0.25;
+                const ceilingScale = Math.pow(10, ce / 20);
+                musicGainNode.gain.value = Math.min(1.6, (baseGain + boost) * ceilingScale);
+            }
+            if (surRearGain && !bypassToggle.checked && surroundMode !== '2.0') {
+                surRearGain.gain.value = Math.min(0.95, (+surRearSlider.value / 100) * 0.55 * (sw / 100));
+            }
+        }
+
+        dynIds.forEach(id => {
+            const el = $(id);
+            if (el) { el.addEventListener('input', updateFlagshipDsp); el.addEventListener('change', updateFlagshipDsp); }
+        });
+
+        const _origApplyDsp = applyDspSettings;
+        applyDspSettings = function() {
+            _origApplyDsp();
+            updateFlagshipDsp();
+        };
+
+        loadConfig();
+        updateFlagshipDsp();
+        drawVisualizer();
     </script>
 </body>
 </html>
