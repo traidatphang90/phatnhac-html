@@ -591,8 +591,23 @@
         body.eco-mode .mon-bar .mon-readout {
             display: none !important;
         }
+        /* Lược bớt các tab DSP nặng trên máy cấu hình thấp để giao diện gọn nhẹ, mượt mà */
+        body.eco-mode .tab-btn[data-tab="surround"],
+        body.eco-mode .tab-btn[data-tab="dynamics"],
+        body.eco-mode .tab-btn[data-tab="matrix"],
+        body.eco-mode .tab-btn[data-tab="decoder"],
+        body.eco-mode .tab-btn[data-tab="mastering"] {
+            display: none !important;
+        }
+        body.eco-mode #proRackBar2026 {
+            display: none !important;
+        }
         body.eco-mode .eq-grid.eq-30band {
-            max-height: 280px;
+            display: none !important;
+        }
+        body.eco-mode #eqBandCountLabel,
+        body.eco-mode #toggleEqScrollBtn {
+            display: none !important;
         }
         body.eco-mode .eq-grid.eq-30band {
             max-height: 240px;
@@ -2405,7 +2420,90 @@
         ['mDriveSlider','mGlueSlider','mSheenSlider','mMonoFreqSlider','mSoftClipSlider','mTruePeakSlider','mTrimSlider','mDitherSelect','mEnableToggle','mTruePeakToggle','mAutoMakeupToggle']
             .forEach(id => { const el = $(id); if (el) { el.addEventListener('input', scheduleDspApply); el.addEventListener('change', applyDspSettings); } });
 
+        function ensureLiteNodes() {
+            if (!audioCtx || musicHpfNode) return;
+            musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25;
+            masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120;
+            masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0;
+            masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'peaking'; masterTrebleNode.frequency.value = 5500; masterTrebleNode.Q.value = 0.85;
+            masterAirNode = audioCtx.createBiquadFilter(); masterAirNode.type = 'highshelf'; masterAirNode.frequency.value = 14000;
+            subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf'; subFilterNode.frequency.value = 95;
+            musicGainNode = audioCtx.createGain();
+            musicToFxSend = audioCtx.createGain();
+
+            micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass'; micHpfNode.frequency.value = 80;
+            scannedNotchNode = audioCtx.createBiquadFilter(); scannedNotchNode.type = 'peaking'; scannedNotchNode.Q.value = 12; scannedNotchNode.gain.value = 0;
+            micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160;
+            micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1;
+            micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500;
+            micGainNode = audioCtx.createGain(); micDryGain = audioCtx.createGain(); micFxSend = audioCtx.createGain();
+
+            echoDelayL = audioCtx.createDelay(0.6); echoFeedbackL = audioCtx.createGain(); echoOutGain = audioCtx.createGain();
+            compressorNode = audioCtx.createDynamicsCompressor();
+            compressorNode.knee.value = 24; compressorNode.attack.value = 0.005; compressorNode.release.value = 0.2;
+            pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+            mainOutGainNode = audioCtx.createGain();
+        }
+
+        function switchDspGraph(toLite) {
+            if (!audioCtx || !activeMediaBus) return;
+            const prevTime = audioCtx.currentTime;
+            try { activeMediaBus.disconnect(); } catch {}
+            if (mainOutGainNode) {
+                try { mainOutGainNode.disconnect(); } catch {}
+            }
+            if (toLite) {
+                isLiteGraph = true;
+                // Dừng visualizer và vòng xoay 3D để giải phóng CPU
+                stopVisualizer();
+                if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
+                if (surRotateToggle) surRotateToggle.checked = false;
+
+                // Nối nhánh Lite siêu nhẹ từ activeMediaBus hiện có (KHÔNG ngắt nhạc)
+                activeMediaBus.connect(musicHpfNode);
+                musicHpfNode.connect(subFilterNode);
+                subFilterNode.connect(masterBassNode);
+                masterBassNode.connect(masterMidNode);
+                masterMidNode.connect(masterTrebleNode);
+                masterTrebleNode.connect(masterAirNode);
+                masterAirNode.connect(musicGainNode);
+                musicGainNode.connect(musicToFxSend);
+
+                const liteFxBus = audioCtx.createGain();
+                musicToFxSend.connect(liteFxBus);
+                if (micFxSend) micFxSend.connect(liteFxBus);
+                liteFxBus.connect(echoDelayL);
+                echoDelayL.connect(echoFeedbackL);
+                echoFeedbackL.connect(echoDelayL);
+                echoDelayL.connect(echoOutGain);
+
+                const liteSum = audioCtx.createGain();
+                musicGainNode.connect(liteSum);
+                if (micDryGain) micDryGain.connect(liteSum);
+                echoOutGain.connect(liteSum);
+
+                liteSum.connect(compressorNode);
+                if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(mainOutGainNode); }
+                else { compressorNode.connect(mainOutGainNode); }
+                mainOutGainNode.connect(audioCtx.destination);
+            } else {
+                isLiteGraph = false;
+                // Nếu Full graph chưa được build (trước đó mở ở chế độ máy yếu), xây dựng ngay trên audioCtx cũ
+                if (!musicEqNodes.length) {
+                    const savedTime = (activeMode === 'video' ? videoPlayer : audio).currentTime;
+                    const wasPlaying = !(activeMode === 'video' ? videoPlayer : audio).paused;
+                    buildFullNodesOnExistingCtx();
+                    if (wasPlaying && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                } else {
+                    activeMediaBus.connect(musicHpfNode);
+                    mainOutGainNode.connect(analyserNode);
+                }
+            }
+            applyDspSettings();
+        }
+
         function applyEcoMode(on, silent = false) {
+            const wasEco = ecoMode;
             ecoMode = !!on;
             document.body.classList.toggle('eco-mode', ecoMode);
             const btn = $('lowEndBtn');
@@ -2414,17 +2512,25 @@
                 btn.textContent = ecoMode ? '⚡ Đang bật: Máy yếu' : '⚡ Chế độ máy yếu';
             }
             localStorage.setItem('vangso_eco_mode', ecoMode ? '1' : '0');
+
             if (ecoMode) {
                 stopVisualizer();
                 if (bypassToggle) bypassToggle.checked = false;
-                if (!silent) showStatus('⚡ Đã bật Chế độ Máy Yếu (Lite DSP): Đầy đủ EQ, Sub, Echo, Micro, Preset & Kiểm âm — chỉ tắt đồ họa nặng để chạy mượt!', false);
+                // Nếu đang ở tab bị ẩn ở chế độ máy yếu, chuyển về tab Nhạc
+                const activeTab = document.querySelector('.tab-btn.active');
+                if (activeTab && ['surround','dynamics','matrix','decoder','mastering'].includes(activeTab.dataset.tab)) {
+                    document.querySelector('.tab-btn[data-tab="music"]')?.click();
+                }
+                if (audioCtx && wasEco !== ecoMode) switchDspGraph(true);
+                if (!silent) showStatus('⚡ Chế độ Máy Yếu (Lite DSP): Lược bớt tính năng nặng, giữ nguyên bài nhạc đang phát & danh sách phát!', false);
             } else {
                 if (bypassToggle) bypassToggle.checked = false;
+                if (audioCtx && wasEco !== ecoMode) switchDspGraph(false);
                 if (audioCtx && audioCtx.state === 'suspended' && (!audio.paused || !videoPlayer.paused)) {
                     audioCtx.resume().catch(() => {});
                 }
                 if (!audio.paused || !videoPlayer.paused || micStream) startVisualizer();
-                if (!silent) showStatus('Đã tắt Chế độ Máy Yếu (Bật lại đầy đủ DSP & Visualizer).', false);
+                if (!silent) showStatus('Đã chuyển về Máy Cấu Hình Cao (Đầy đủ 30-Band EQ, Surround, DAC, Mastering & Visualizer). Bài nhạc vẫn tiếp tục phát!', false);
             }
             applyDspSettings();
         }
