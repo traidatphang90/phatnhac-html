@@ -591,8 +591,7 @@
         body.eco-mode .mon-bar .mon-readout {
             display: none !important;
         }
-        /* Lược bớt các tab DSP nặng trên máy cấu hình thấp để giao diện gọn nhẹ, mượt mà */
-        body.eco-mode .tab-btn[data-tab="surround"],
+        /* Lược bớt các tab xử lý cực nặng trên máy yếu; VẪN GIỮ tab Nhạc, Vang, Micro, Âm Thanh Vòm (Surround) & Main Out */
         body.eco-mode .tab-btn[data-tab="dynamics"],
         body.eco-mode .tab-btn[data-tab="matrix"],
         body.eco-mode .tab-btn[data-tab="decoder"],
@@ -1480,7 +1479,25 @@
                 micDryGain.connect(mainSum);
                 echoOutGain.connect(mainSum);
 
-                mainSum.connect(compressorNode);
+                // Âm thanh vòm (Surround) siêu nhẹ cho máy yếu: Center + Rear Delay L/R + Height
+                surCenterNode = audioCtx.createBiquadFilter(); surCenterNode.type = 'peaking'; surCenterNode.frequency.value = 1800; surCenterNode.Q.value = 0.9;
+                surRearDelayL = audioCtx.createDelay(0.06); surRearDelayR = audioCtx.createDelay(0.06);
+                const liteSurMerger = audioCtx.createChannelMerger(2);
+                surRearGain = audioCtx.createGain();
+                surHeightFilter = audioCtx.createBiquadFilter(); surHeightFilter.type = 'highpass'; surHeightFilter.frequency.value = 5000;
+                surHeightGain = audioCtx.createGain();
+
+                const liteMasterBus = audioCtx.createGain();
+                mainSum.connect(surCenterNode);
+                surCenterNode.connect(liteMasterBus);
+                mainSum.connect(surRearDelayL); mainSum.connect(surRearDelayR);
+                surRearDelayL.connect(liteSurMerger, 0, 0); surRearDelayR.connect(liteSurMerger, 0, 1);
+                liteSurMerger.connect(surRearGain);
+                surRearGain.connect(liteMasterBus);
+                mainSum.connect(surHeightFilter); surHeightFilter.connect(surHeightGain);
+                surHeightGain.connect(liteMasterBus);
+
+                liteMasterBus.connect(compressorNode);
                 if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(mainOutGainNode); }
                 else { compressorNode.connect(mainOutGainNode); }
                 mainOutGainNode.connect(audioCtx.destination);
@@ -2420,8 +2437,46 @@
         ['mDriveSlider','mGlueSlider','mSheenSlider','mMonoFreqSlider','mSoftClipSlider','mTruePeakSlider','mTrimSlider','mDitherSelect','mEnableToggle','mTruePeakToggle','mAutoMakeupToggle']
             .forEach(id => { const el = $(id); if (el) { el.addEventListener('input', scheduleDspApply); el.addEventListener('change', applyDspSettings); } });
 
+        let liteNodesReady = false;
         function ensureLiteNodes() {
-            if (!audioCtx || musicHpfNode) return;
+            if (!audioCtx || liteNodesReady) return;
+            liteNodesReady = true;
+            if (!musicHpfNode) { musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25; }
+            if (!masterBassNode) { masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120; }
+            if (!masterMidNode) { masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0; }
+            if (!masterTrebleNode) { masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'peaking'; masterTrebleNode.frequency.value = 5500; masterTrebleNode.Q.value = 0.85; }
+            if (!masterAirNode) { masterAirNode = audioCtx.createBiquadFilter(); masterAirNode.type = 'highshelf'; masterAirNode.frequency.value = 14000; }
+            if (!subFilterNode) { subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf'; subFilterNode.frequency.value = 95; }
+            if (!musicGainNode) musicGainNode = audioCtx.createGain();
+            if (!musicToFxSend) musicToFxSend = audioCtx.createGain();
+
+            if (!micHpfNode) { micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass'; micHpfNode.frequency.value = 80; }
+            if (!scannedNotchNode) { scannedNotchNode = audioCtx.createBiquadFilter(); scannedNotchNode.type = 'peaking'; scannedNotchNode.Q.value = 12; scannedNotchNode.gain.value = 0; }
+            if (!micBassNode) { micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160; }
+            if (!micMidNode) { micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1; }
+            if (!micTrebleNode) { micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500; }
+            if (!micGainNode) micGainNode = audioCtx.createGain();
+            if (!micDryGain) micDryGain = audioCtx.createGain();
+            if (!micFxSend) micFxSend = audioCtx.createGain();
+
+            if (!echoDelayL) echoDelayL = audioCtx.createDelay(0.6);
+            if (!echoFeedbackL) echoFeedbackL = audioCtx.createGain();
+            if (!echoOutGain) echoOutGain = audioCtx.createGain();
+
+            // Âm thanh vòm (Surround) siêu nhẹ cho máy yếu: Center + Rear Delay L/R + Height filter
+            if (!surCenterNode) { surCenterNode = audioCtx.createBiquadFilter(); surCenterNode.type = 'peaking'; surCenterNode.frequency.value = 1800; surCenterNode.Q.value = 0.9; }
+            if (!surRearDelayL) surRearDelayL = audioCtx.createDelay(0.06);
+            if (!surRearDelayR) surRearDelayR = audioCtx.createDelay(0.06);
+            if (!surRearGain) surRearGain = audioCtx.createGain();
+            if (!surHeightFilter) { surHeightFilter = audioCtx.createBiquadFilter(); surHeightFilter.type = 'highpass'; surHeightFilter.frequency.value = 5000; }
+            if (!surHeightGain) surHeightGain = audioCtx.createGain();
+
+            if (!compressorNode) { compressorNode = audioCtx.createDynamicsCompressor(); compressorNode.knee.value = 24; compressorNode.attack.value = 0.005; compressorNode.release.value = 0.2; }
+            if (!pannerNode && audioCtx.createStereoPanner) pannerNode = audioCtx.createStereoPanner();
+            if (!mainOutGainNode) mainOutGainNode = audioCtx.createGain();
+            return;
+        }
+        function _unused_ensureLiteNodes_tail() {
             musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25;
             masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120;
             masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0;
@@ -2454,12 +2509,20 @@
             }
             if (toLite) {
                 isLiteGraph = true;
-                // Dừng visualizer và vòng xoay 3D để giải phóng CPU
+                ensureLiteNodes();
                 stopVisualizer();
                 if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
                 if (surRotateToggle) surRotateToggle.checked = false;
 
                 // Nối nhánh Lite siêu nhẹ từ activeMediaBus hiện có (KHÔNG ngắt nhạc)
+                try { musicHpfNode.disconnect(); } catch {}
+                try { musicGainNode.disconnect(); } catch {}
+                try { echoOutGain.disconnect(); } catch {}
+                try { surCenterNode.disconnect(); } catch {}
+                try { surRearGain.disconnect(); } catch {}
+                try { surHeightGain.disconnect(); } catch {}
+                try { compressorNode.disconnect(); } catch {}
+
                 activeMediaBus.connect(musicHpfNode);
                 musicHpfNode.connect(subFilterNode);
                 subFilterNode.connect(masterBassNode);
@@ -2482,7 +2545,22 @@
                 if (micDryGain) micDryGain.connect(liteSum);
                 echoOutGain.connect(liteSum);
 
-                liteSum.connect(compressorNode);
+                // Nhánh Âm Thanh Vòm (Surround) siêu nhẹ trên máy yếu
+                const liteSurMerger = audioCtx.createChannelMerger(2);
+                const liteMasterBus = audioCtx.createGain();
+                liteSum.connect(surCenterNode);
+                surCenterNode.connect(liteMasterBus);
+                liteSum.connect(surRearDelayL);
+                liteSum.connect(surRearDelayR);
+                surRearDelayL.connect(liteSurMerger, 0, 0);
+                surRearDelayR.connect(liteSurMerger, 0, 1);
+                liteSurMerger.connect(surRearGain);
+                surRearGain.connect(liteMasterBus);
+                liteSum.connect(surHeightFilter);
+                surHeightFilter.connect(surHeightGain);
+                surHeightGain.connect(liteMasterBus);
+
+                liteMasterBus.connect(compressorNode);
                 if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(mainOutGainNode); }
                 else { compressorNode.connect(mainOutGainNode); }
                 mainOutGainNode.connect(audioCtx.destination);
@@ -2518,7 +2596,7 @@
                 if (bypassToggle) bypassToggle.checked = false;
                 // Nếu đang ở tab bị ẩn ở chế độ máy yếu, chuyển về tab Nhạc
                 const activeTab = document.querySelector('.tab-btn.active');
-                if (activeTab && ['surround','dynamics','matrix','decoder','mastering'].includes(activeTab.dataset.tab)) {
+                if (activeTab && ['dynamics','matrix','decoder','mastering'].includes(activeTab.dataset.tab)) {
                     document.querySelector('.tab-btn[data-tab="music"]')?.click();
                 }
                 if (audioCtx && wasEco !== ecoMode) switchDspGraph(true);
