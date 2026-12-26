@@ -561,56 +561,6 @@
         }
         .mini-pill.active { background: #4cc9f0; color: #06080e; border-color: #4cc9f0; font-weight: 700; }
         .ab-badge { font-size: 0.74rem; color: #ffd166; margin-left: 4px; }
-
-        .btn.eco-on {
-            background: linear-gradient(135deg, #00b4d8, #0077b6);
-            box-shadow: none;
-        }
-        body.eco-mode .player {
-            background: #0d111c;
-            border-radius: 12px;
-            padding: 12px;
-        }
-        body.eco-mode .viz-row {
-            display: none !important;
-        }
-        body.eco-mode .viz-tools {
-            display: none !important;
-        }
-        body.eco-mode .title h1 {
-            background: none;
-            -webkit-text-fill-color: #4cc9f0;
-        }
-        body.eco-mode .vangso-rack {
-            background: #101524;
-        }
-
-        body.eco-mode .dropzone {
-            display: none !important;
-        }
-        body.eco-mode .mon-bar .mon-readout {
-            display: none !important;
-        }
-        /* Lược bớt các tab xử lý cực nặng trên máy yếu; VẪN GIỮ tab Nhạc, Vang, Micro, Âm Thanh Vòm (Surround) & Main Out */
-        body.eco-mode .tab-btn[data-tab="dynamics"],
-        body.eco-mode .tab-btn[data-tab="matrix"],
-        body.eco-mode .tab-btn[data-tab="decoder"],
-        body.eco-mode .tab-btn[data-tab="mastering"] {
-            display: none !important;
-        }
-        body.eco-mode #proRackBar2026 {
-            display: none !important;
-        }
-        body.eco-mode .eq-grid.eq-30band {
-            display: none !important;
-        }
-        body.eco-mode #eqBandCountLabel,
-        body.eco-mode #toggleEqScrollBtn {
-            display: none !important;
-        }
-        body.eco-mode .eq-grid.eq-30band {
-            max-height: 240px;
-        }
     </style>
 </head>
 <body>
@@ -624,7 +574,6 @@
                 <button type="button" class="btn" id="pickFilesBtn">Chọn bài nhạc</button>
                 <button type="button" class="btn secondary" id="pickFolderBtn">Chọn thư mục</button>
                 <button type="button" class="btn secondary" id="micToggleBtn">🎙 Bật Micro (Zero-Lag)</button>
-                <button type="button" class="btn secondary" id="lowEndBtn" title="Tắt Visualizer, giảm tải DSP & hiệu ứng đồ họa cho máy cấu hình yếu">⚡ Chế độ máy yếu</button>
                 <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.webm,.mp4,.mkv" multiple>
                 <input type="file" id="folderInput" webkitdirectory directory multiple>
             </div>
@@ -1337,7 +1286,6 @@
         let fbxLevel = 2, surroundMode = '2.0', dacMode = 'ess', activeMode = 'audio';
         let micStream = null, micSourceNode = null, micQuickMuted = false, rotateAngle = 0, rotateTimer = null, sleepTimer = null;
         let vizMode = 'bars', abPointA = null, abPointB = null, waveArray = null;
-        let ecoMode = localStorage.getItem('vangso_eco_mode') === '1';
         let activeScene = 1, xoverSlope = 24;
 
         const monState = { cueMicOnly: false, monoSum: false, dim: false, mute: false, phaseCheck: false, clipCount: 0 };
@@ -1391,9 +1339,8 @@
             return c;
         }
 
-        // Tối ưu 1: Giảm từ 65536 mẫu xuống 2048 mẫu (giảm 32 lần RAM/CPU khi khởi tạo)
-        function makeExciterCurve(amount = 8) {
-            const n = 2048, c = new Float32Array(n);
+                function makeExciterCurve(amount = 8) {
+            const n = 65536, c = new Float32Array(n);
             const k = Math.max(1.5, amount * 0.45);
             for (let i = 0; i < n; i++) {
                 const x = (i * 2) / n - 1;
@@ -1402,7 +1349,7 @@
             return c;
         }
 
-        function createHallImpulse(ctx, duration = 1.2, decay = 2.8) {
+        function createHallImpulse(ctx, duration = 2.3, decay = 2.6) {
             const len = Math.floor(ctx.sampleRate * duration);
             const buf = ctx.createBuffer(2, len, ctx.sampleRate);
             for (let ch = 0; ch < 2; ch++) {
@@ -1412,100 +1359,10 @@
             return buf;
         }
 
-        let isLiteGraph = false;
         function setupAudioGraph() {
             if (audioCtx) return;
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
-
-            if (ecoMode) {
-                // LITE DSP ENGINE CHO MÁY YẾU:
-                // Chỉ khởi tạo ~12 node cốt lõi thay vì 60 node (bỏ Convolver Reverb, 30 node EQ riêng lẻ,
-                // WaveShaper 2048 mẫu, Surround multi-delay & ChannelSplitter đo lường).
-                // Giữ ĐẦY ĐỦ tính năng: Chỉnh Nhạc (HPF, Bass/Mid/Treble/Air), Sub, Echo Delay,
-                // Micro + Chống Hú (1 Notch), Compressor bảo vệ loa, Balance L/R & Main Out!
-                isLiteGraph = true;
-                audioCtx = new AC({ latencyHint: 'playback' });
-
-                activeMediaBus = audioCtx.createGain();
-                try { musicSourceNode = audioCtx.createMediaElementSource(audio); musicSourceNode.connect(activeMediaBus); } catch {}
-                try { videoSourceNode = audioCtx.createMediaElementSource(videoPlayer); videoSourceNode.connect(activeMediaBus); } catch {}
-
-                musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25;
-                masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120;
-                masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0;
-                masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'peaking'; masterTrebleNode.frequency.value = 5500; masterTrebleNode.Q.value = 0.85;
-                masterAirNode = audioCtx.createBiquadFilter(); masterAirNode.type = 'highshelf'; masterAirNode.frequency.value = 14000;
-                subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf'; subFilterNode.frequency.value = 95;
-                musicGainNode = audioCtx.createGain();
-                musicToFxSend = audioCtx.createGain();
-
-                // Micro nhẹ + 1 bộ lọc chống hú
-                micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass'; micHpfNode.frequency.value = 80;
-                scannedNotchNode = audioCtx.createBiquadFilter(); scannedNotchNode.type = 'peaking'; scannedNotchNode.Q.value = 12; scannedNotchNode.gain.value = 0;
-                micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160;
-                micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1;
-                micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500;
-                micGainNode = audioCtx.createGain(); micDryGain = audioCtx.createGain(); micFxSend = audioCtx.createGain();
-
-                let mc = micHpfNode;
-                mc.connect(scannedNotchNode); scannedNotchNode.connect(micBassNode);
-                micBassNode.connect(micMidNode); micMidNode.connect(micTrebleNode); micTrebleNode.connect(micGainNode);
-                micGainNode.connect(micDryGain); micGainNode.connect(micFxSend);
-
-                // Echo Delay đơn giản (không dùng Convolver Reverb nặng)
-                const fxBus = audioCtx.createGain();
-                musicToFxSend.connect(fxBus); micFxSend.connect(fxBus);
-                echoDelayL = audioCtx.createDelay(0.6); echoFeedbackL = audioCtx.createGain(); echoOutGain = audioCtx.createGain();
-                fxBus.connect(echoDelayL); echoDelayL.connect(echoFeedbackL); echoFeedbackL.connect(echoDelayL); echoDelayL.connect(echoOutGain);
-
-                // Master & Limiter
-                compressorNode = audioCtx.createDynamicsCompressor();
-                compressorNode.knee.value = 24; compressorNode.attack.value = 0.005; compressorNode.release.value = 0.2;
-                pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
-                mainOutGainNode = audioCtx.createGain();
-
-                activeMediaBus.connect(musicHpfNode);
-                musicHpfNode.connect(subFilterNode);
-                subFilterNode.connect(masterBassNode);
-                masterBassNode.connect(masterMidNode);
-                masterMidNode.connect(masterTrebleNode);
-                masterTrebleNode.connect(masterAirNode);
-                masterAirNode.connect(musicGainNode);
-                musicGainNode.connect(musicToFxSend);
-
-                const mainSum = audioCtx.createGain();
-                musicGainNode.connect(mainSum);
-                micDryGain.connect(mainSum);
-                echoOutGain.connect(mainSum);
-
-                // Âm thanh vòm (Surround) siêu nhẹ cho máy yếu: Center + Rear Delay L/R + Height
-                surCenterNode = audioCtx.createBiquadFilter(); surCenterNode.type = 'peaking'; surCenterNode.frequency.value = 1800; surCenterNode.Q.value = 0.9;
-                surRearDelayL = audioCtx.createDelay(0.06); surRearDelayR = audioCtx.createDelay(0.06);
-                const liteSurMerger = audioCtx.createChannelMerger(2);
-                surRearGain = audioCtx.createGain();
-                surHeightFilter = audioCtx.createBiquadFilter(); surHeightFilter.type = 'highpass'; surHeightFilter.frequency.value = 5000;
-                surHeightGain = audioCtx.createGain();
-
-                const liteMasterBus = audioCtx.createGain();
-                mainSum.connect(surCenterNode);
-                surCenterNode.connect(liteMasterBus);
-                mainSum.connect(surRearDelayL); mainSum.connect(surRearDelayR);
-                surRearDelayL.connect(liteSurMerger, 0, 0); surRearDelayR.connect(liteSurMerger, 0, 1);
-                liteSurMerger.connect(surRearGain);
-                surRearGain.connect(liteMasterBus);
-                mainSum.connect(surHeightFilter); surHeightFilter.connect(surHeightGain);
-                surHeightGain.connect(liteMasterBus);
-
-                liteMasterBus.connect(compressorNode);
-                if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(mainOutGainNode); }
-                else { compressorNode.connect(mainOutGainNode); }
-                mainOutGainNode.connect(audioCtx.destination);
-
-                applyDspSettings();
-                return;
-            }
-            isLiteGraph = false;
             audioCtx = new AC({ latencyHint: 'playback' });
 
             activeMediaBus = audioCtx.createGain();
@@ -1589,10 +1446,9 @@
             echoDelayL.connect(echoMerger, 0, 0); echoDelayR.connect(echoMerger, 0, 1);
             echoMerger.connect(echoOutGain);
 
-            // Tối ưu 2: Giảm xung Reverb từ 1.5s xuống 1.2s
             reverbPreDelay = audioCtx.createDelay(0.2);
             convolverNode = audioCtx.createConvolver();
-            convolverNode.buffer = createHallImpulse(audioCtx, 1.2, 2.8);
+            convolverNode.buffer = createHallImpulse(audioCtx, 1.5, 2.8);
             reverbOutGain = audioCtx.createGain();
             fxBus.connect(reverbPreDelay); reverbPreDelay.connect(convolverNode); convolverNode.connect(reverbOutGain);
 
@@ -1656,7 +1512,6 @@
             mDriveNode = audioCtx.createWaveShaper();
             mDriveNode.oversample = 'none';
             mDriveNode.curve = makeMasteringCurve(0, 0, 'ssl');
-            mDriveNode._lastCurveKey = '0|0|ssl';
             mSheenNode = audioCtx.createBiquadFilter();
             mSheenNode.type = 'highshelf'; mSheenNode.frequency.value = 12500; mSheenNode.gain.value = 1.0;
             mGlueComp = audioCtx.createDynamicsCompressor();
@@ -1777,20 +1632,18 @@
             if ($('subPhaseVal')) $('subPhaseVal').textContent = `${sp}°`;
             if ($('stereoWidthVal')) $('stereoWidthVal').textContent = `${stereoW}%`;
             if ($('ceilingVal')) $('ceilingVal').textContent = `${ce.toFixed(1)} dB`;
-            dspStatusTxt.textContent = bypass ? 'DSP: BYPASS' : (isLiteGraph ? 'DSP: LITE MÁY YẾU' : 'DSP: 30-BAND CLEAN');
+            dspStatusTxt.textContent = bypass ? 'DSP: BYPASS' : 'DSP: 30-BAND CLEAN';
 
             if (!audioCtx) return;
             const now = audioCtx.currentTime;
             const bitPerfect = Boolean($('dacBitPerfectToggle')?.checked);
             const dacEnabled = Boolean($('dacEnableToggle')?.checked) && !bitPerfect && !bypass;
 
-            if (musicHpfNode) musicHpfNode.frequency.setTargetAtTime(bypass ? 20 : mhpf, now, 0.06);
-            if (!isLiteGraph && musicEqNodes.length) {
-                musicEqNodes.forEach((n, i) => {
-                    n.gain.setTargetAtTime((bypass || bitPerfect) ? 0 : +eqSliders[i].value, now, 0.06);
-                });
-            }
-            if (exciterWet) exciterWet.gain.setTargetAtTime(bypass ? 0 : (ex / 100) * 0.14, now, 0.06);
+            musicHpfNode.frequency.setTargetAtTime(bypass ? 20 : mhpf, now, 0.06);
+            musicEqNodes.forEach((n, i) => {
+                n.gain.setTargetAtTime((bypass || bitPerfect) ? 0 : +eqSliders[i].value, now, 0.06);
+            });
+            exciterWet.gain.setTargetAtTime(bypass ? 0 : (ex / 100) * 0.14, now, 0.06);
 
             const ceilingScale = bypass ? 1.0 : Math.min(1.0, Math.pow(10, ce / 20));
             const targetMusicGain = monState.cueMicOnly ? 0 : (bypass ? 1.0 : Math.min(1.0, ((mg / 100) * 0.85 + (ld / 100) * 0.08) * ceilingScale));
@@ -1798,35 +1651,35 @@
             musicToFxSend.gain.setTargetAtTime((!bypass && !monState.cueMicOnly && effectOnMusicToggle.checked) ? 0.55 : 0, now, 0.06);
 
             micHpfNode.frequency.setTargetAtTime(bypass ? 20 : mihpf, now, 0.06);
-            if (fbxNotchNodes.length) fbxNotchNodes.forEach((n, idx) => { n.gain.setTargetAtTime((!bypass && idx < fbxLevel) ? -18 : 0, now, 0.05); });
+            fbxNotchNodes.forEach((n, idx) => { n.gain.setTargetAtTime((!bypass && idx < fbxLevel) ? -18 : 0, now, 0.05); });
             scannedNotchNode.gain.setTargetAtTime((!bypass && scannedNotchNode._active) ? -18 : 0, now, 0.05);
             micBassNode.gain.setTargetAtTime(bypass ? 0 : mb, now, 0.06);
             micMidNode.gain.setTargetAtTime(bypass ? 0 : mm, now, 0.06);
             micTrebleNode.gain.setTargetAtTime(bypass ? 0 : mt, now, 0.06);
-            if (micDeessNode) micDeessNode.gain.setTargetAtTime(bypass ? 0 : -(deessM / 100) * 3.0, now, 0.06);
-            if (micCompNode) micCompNode.threshold.setTargetAtTime((bypass || comp === 0) ? 0 : (-8 - (comp / 100) * 18), now, 0.06);
-            if (micCompNode) micCompNode.ratio.setTargetAtTime((bypass || comp === 0) ? 1 : (1.5 + (comp / 100) * 5), now, 0.06);
+            micDeessNode.gain.setTargetAtTime(bypass ? 0 : -(deessM / 100) * 3.0, now, 0.06);
+            micCompNode.threshold.setTargetAtTime((bypass || comp === 0) ? 0 : (-8 - (comp / 100) * 18), now, 0.06);
+            micCompNode.ratio.setTargetAtTime((bypass || comp === 0) ? 1 : (1.5 + (comp / 100) * 5), now, 0.06);
             const directMic = Boolean($('directMicMonitorToggle')?.checked);
             micGainNode.gain.setTargetAtTime(micQuickMuted ? 0 : (mv / 100), now, 0.06);
             micFxSend.gain.setTargetAtTime((bypass || directMic) ? 0 : 0.9, now, 0.06);
             micDryGain.gain.setTargetAtTime(bypass ? 0 : (directMic ? 1.15 : 1), now, 0.06);
 
             const dSec = ed / 1000, ppR = pp / 100, fb = (er / 100) * 0.65;
-            if (echoDelayL) echoDelayL.delayTime.setTargetAtTime(dSec, now, 0.08); if (echoDelayR) echoDelayR.delayTime.setTargetAtTime(dSec * (1 + ppR * 0.25), now, 0.08);
-            if (echoFeedbackL) echoFeedbackL.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06); if (echoFeedbackR) echoFeedbackR.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06);
-            if (echoCrossL) echoCrossL.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06); if (echoCrossR) echoCrossR.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06);
+            echoDelayL.delayTime.setTargetAtTime(dSec, now, 0.08); echoDelayR.delayTime.setTargetAtTime(dSec * (1 + ppR * 0.25), now, 0.08);
+            echoFeedbackL.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06); echoFeedbackR.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06);
+            echoCrossL.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06); echoCrossR.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06);
             echoOutGain.gain.setTargetAtTime(bypass ? 0 : (el / 100) * 0.7, now, 0.06);
-            if (reverbPreDelay) reverbPreDelay.delayTime.setTargetAtTime((micStream && $('lowLatencyMicToggle')?.checked) ? 0 : (rp / 1000), now, 0.06);
-            if (reverbOutGain) reverbOutGain.gain.setTargetAtTime(bypass ? 0 : (rl / 100) * 0.65, now, 0.06);
+            reverbPreDelay.delayTime.setTargetAtTime((micStream && $('lowLatencyMicToggle')?.checked) ? 0 : (rp / 1000), now, 0.06);
+            reverbOutGain.gain.setTargetAtTime(bypass ? 0 : (rl / 100) * 0.65, now, 0.06);
 
             const activeSur = !bypass && surroundMode !== '2.0';
-            if (surCenterNode) surCenterNode.gain.setTargetAtTime(activeSur ? Math.min(4, sc) : 0, now, 0.06);
-            if (surRearDelayL) surRearDelayL.delayTime.setTargetAtTime(0.012 + (sw / 100) * 0.02, now, 0.08);
-            if (surRearDelayR) surRearDelayR.delayTime.setTargetAtTime(0.016 + (sw / 100) * 0.025, now, 0.08);
-            if (surRearGain) surRearGain.gain.setTargetAtTime(activeSur ? Math.min(0.45, (sr / 100) * 0.35 * (stereoW / 100)) : 0, now, 0.06);
-            if (surHeightGain) surHeightGain.gain.setTargetAtTime(activeSur ? (sh / 100) * 0.25 : 0, now, 0.06);
-            if (surRoomDelay) surRoomDelay.delayTime.setTargetAtTime(0.018 + (room / 100) * 0.04, now, 0.08);
-            if (surRoomGain) surRoomGain.gain.setTargetAtTime(activeSur ? (room / 100) * 0.18 : 0, now, 0.06);
+            surCenterNode.gain.setTargetAtTime(activeSur ? Math.min(4, sc) : 0, now, 0.06);
+            surRearDelayL.delayTime.setTargetAtTime(0.012 + (sw / 100) * 0.02, now, 0.08);
+            surRearDelayR.delayTime.setTargetAtTime(0.016 + (sw / 100) * 0.025, now, 0.08);
+            surRearGain.gain.setTargetAtTime(activeSur ? Math.min(0.45, (sr / 100) * 0.35 * (stereoW / 100)) : 0, now, 0.06);
+            surHeightGain.gain.setTargetAtTime(activeSur ? (sh / 100) * 0.25 : 0, now, 0.06);
+            surRoomDelay.delayTime.setTargetAtTime(0.018 + (room / 100) * 0.04, now, 0.08);
+            surRoomGain.gain.setTargetAtTime(activeSur ? (room / 100) * 0.18 : 0, now, 0.06);
 
             const phaseFactor = Math.cos((sp * Math.PI) / 180);
             subFilterNode.frequency.setTargetAtTime(sf, now, 0.06);
@@ -1838,16 +1691,16 @@
             masterAirNode.gain.setTargetAtTime(bypass ? 0 : Math.min(6, maM), now, 0.06);
             if (!isBypassFading) mainOutGainNode.gain.setTargetAtTime(masterOutMuted ? 0 : Math.min(1.0, (mo / 100) * 0.90), now, 0.06);
 
-            if (dacWarmFilter) dacWarmFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacWarmSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
-            if (dacAirFilter) dacAirFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacAirSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
+            dacWarmFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacWarmSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
+            dacAirFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacAirSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
             const dacFilterVal = $('dacFilterSelect')?.value || 'linear_fast';
             const dacLpMap = { linear_fast: 20500, linear_slow: 19200, min_fast: 20000, min_slow: 18500, nos: 16500 };
-            if (dacLowpassFilter) dacLowpassFilter.frequency.setTargetAtTime(dacEnabled ? (dacLpMap[dacFilterVal] || 20500) : 22050, now, 0.06);
+            dacLowpassFilter.frequency.setTargetAtTime(dacEnabled ? (dacLpMap[dacFilterVal] || 20500) : 22050, now, 0.06);
             const dacPunch = +($('dacPunchSlider')?.value || 25) / 100;
             compressorNode.attack.setTargetAtTime(0.008 - dacPunch * 0.005, now, 0.06);
 
-            if (deesserNode) deesserNode.gain.setTargetAtTime(bypass ? 0 : -(de / 100) * 3.0, now, 0.06);
-            if (!bypass && mainDelayNode) mainDelayNode.delayTime.setTargetAtTime(md / 1000, now, 0.12);
+            deesserNode.gain.setTargetAtTime(bypass ? 0 : -(de / 100) * 3.0, now, 0.06);
+            if (!bypass) mainDelayNode.delayTime.setTargetAtTime(md / 1000, now, 0.12);
 
             compressorNode.threshold.setTargetAtTime((compressorToggle.checked && !bypass) ? Math.min(-6, ce - 5, ct) : 0, now, 0.06);
             compressorNode.ratio.setTargetAtTime((compressorToggle.checked && !bypass) ? Math.min(6, cr) : 1, now, 0.06);
@@ -1875,13 +1728,8 @@
             if ($('mTrimVal')) $('mTrimVal').textContent = `${mTrim > 0 ? '+' : ''}${mTrim.toFixed(1)} dB`;
             if ($('mDitherVal')) $('mDitherVal').textContent = ditherMap[mDither] || mDither;
 
-            // Tối ưu 3: Cache bảng sóng WaveShaper cho mDriveNode
             if (mDriveNode) {
-                const _curveKey = `${mEnabled ? mDrive : 0}|${mEnabled ? mSoftClip : 0}|${mConsoleMode}`;
-                if (mDriveNode._lastCurveKey !== _curveKey) {
-                    mDriveNode._lastCurveKey = _curveKey;
-                    mDriveNode.curve = makeMasteringCurve(mEnabled ? mDrive : 0, mEnabled ? mSoftClip : 0, mConsoleMode);
-                }
+                mDriveNode.curve = makeMasteringCurve(mEnabled ? mDrive : 0, mEnabled ? mSoftClip : 0, mConsoleMode);
                 mSheenNode.gain.setTargetAtTime(mEnabled ? Math.max(-4, Math.min(4.5, mSheen * 0.9)) : 0, now, 0.06);
                 mGlueComp.threshold.setTargetAtTime(mEnabled ? (-10 - (mGlue / 100) * 12) : 0, now, 0.06);
                 mGlueComp.ratio.setTargetAtTime(mEnabled ? (1.2 + (mGlue / 100) * 2.5) : 1, now, 0.06);
@@ -2200,7 +2048,6 @@
                 latencyTxt.textContent = lat > 0 ? `~${lat}ms` : 'LOW-LAT';
                 micToggleBtn.textContent = '🔴 Đang Bật Micro (Zero-Lag)'; micToggleBtn.classList.add('mic-on');
                 applyDspSettings();
-                startVisualizer();
             } catch { showStatus('Không thể mở Micro (cần HTTPS/localhost & quyền truy cập).', true); }
         });
 
@@ -2217,24 +2064,9 @@
         window.addEventListener('scroll', markScrollActivity, { passive: true });
         window.addEventListener('touchend', () => { clearTimeout(scrollQuietTimer); scrollQuietTimer = setTimeout(() => { isUserScrolling = false; }, 180); }, { passive: true });
 
-        // Tối ưu 4: Cache LinearGradient & dừng vòng lặp requestAnimationFrame khi Pause/Hidden
-        let vizRafId = 0, cachedBarGrad = null;
-        function startVisualizer() {
-            if (ecoMode) return;
-            if (!vizRafId) vizRafId = requestAnimationFrame(drawVisualizer);
-        }
-        function stopVisualizer() {
-            if (vizRafId) { cancelAnimationFrame(vizRafId); vizRafId = 0; }
-        }
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) stopVisualizer();
-            else if (!audio.paused || !videoPlayer.paused || micStream) startVisualizer();
-        });
-
         function drawVisualizer(now = 0) {
-            if (ecoMode || document.hidden || (audio.paused && videoPlayer.paused && !micStream)) { vizRafId = 0; return; }
-            vizRafId = requestAnimationFrame(drawVisualizer);
-            if (isUserScrolling || now - lastVizTime < 90) return;
+            requestAnimationFrame(drawVisualizer);
+            if (isUserScrolling || document.hidden || (audio.paused && videoPlayer.paused && !micStream) || now - lastVizTime < 100) return;
             lastVizTime = now;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             if (analyserNode && dataArray) analyserNode.getByteFrequencyData(dataArray);
@@ -2250,10 +2082,6 @@
             }
             const bars = peakLevels.length, gap = 5, bw = (canvas.width - gap*(bars-1))/bars;
             let sumL = 0, sumR = 0;
-            if (!cachedBarGrad) {
-                cachedBarGrad = ctx.createLinearGradient(0, canvas.height, 0, 0);
-                cachedBarGrad.addColorStop(0,'#00b4d8'); cachedBarGrad.addColorStop(0.55,'#4cc9f0'); cachedBarGrad.addColorStop(0.82,'#ffd166'); cachedBarGrad.addColorStop(1,'#f72585');
-            }
             for (let i = 0; i < bars; i++) {
                 let norm = 0.04;
                 if (analyserNode && dataArray && active) {
@@ -2263,7 +2091,9 @@
                 }
                 peakLevels[i] = norm > peakLevels[i] ? norm : Math.max(0.04, peakLevels[i]-0.012);
                 const h = norm*(canvas.height-14), x = i*(bw+gap);
-                ctx.fillStyle = cachedBarGrad;
+                const g = ctx.createLinearGradient(0, canvas.height, 0, 0);
+                g.addColorStop(0,'#00b4d8'); g.addColorStop(0.55,'#4cc9f0'); g.addColorStop(0.82,'#ffd166'); g.addColorStop(1,'#f72585');
+                ctx.fillStyle = g;
                 if (vizMode === 'mirror') ctx.fillRect(x, canvas.height/2 - h*0.45, bw, h*0.9);
                 else { ctx.fillRect(x, canvas.height-h, bw, h); ctx.fillStyle='#fff'; ctx.fillRect(x, canvas.height-peakLevels[i]*(canvas.height-14)-3, bw, 2); }
             }
@@ -2273,10 +2103,9 @@
             vuDb.textContent = (!active || avg < 0.01) ? '-∞ dB' : `${(20*Math.log10(avg)).toFixed(1)} dB`;
         }
 
-        // Tối ưu 5a: Giãn chu kỳ cập nhật thông số đo lường từ 1200ms lên 2000ms
         setInterval(() => {
             const corrEl = $('monCorrTxt'), peakEl = $('monPeakTxt'), rmsEl = $('monRmsTxt'), clipEl = $('monClipTxt');
-            if (ecoMode || isUserScrolling || !corrEl || !audioCtx || !monAnalyserL || (audio.paused && videoPlayer.paused && !micStream)) return;
+            if (isUserScrolling || !corrEl || !audioCtx || !monAnalyserL || (audio.paused && videoPlayer.paused && !micStream)) return;
             monAnalyserL.getFloatTimeDomainData(monBufL); monAnalyserR.getFloatTimeDomainData(monBufR);
             let sumSq=0, peak=0, dot=0, normL=0, normR=0;
             for (let i=0; i<monBufL.length; i++) { const l=monBufL[i], r=monBufR[i], a=Math.max(Math.abs(l),Math.abs(r)); if(a>peak)peak=a; if(a>=0.995)monState.clipCount++; sumSq+=0.5*(l*l+r*r); dot+=l*r; normL+=l*l; normR+=r*r; }
@@ -2289,7 +2118,7 @@
             const gr = compressorNode ? Math.abs(compressorNode.reduction || 0).toFixed(1) : '0.0';
             if ($('lufsReadoutTxt')) $('lufsReadoutTxt').textContent = `LUFS: ${lufs}`;
             if ($('grReadoutTxt')) $('grReadoutTxt').textContent = `GR: -${gr} dB`;
-        }, 2000);
+        }, 1200);
 
         function addFiles(list) {
             const valid = Array.from(list||[]).map(f=>({file:f,type:detectType(f)})).filter(x=>x.type);
@@ -2303,18 +2132,15 @@
             playlistCount.textContent = `Danh sách phát (${tracks.length})`;
             if (currentIndex >= 0 && tracks[currentIndex]) { const t=tracks[currentIndex]; trackNameEl.textContent=t.name; trackMetaEl.textContent=`${currentIndex+1}/${tracks.length} • ${t.type.toUpperCase()} • ${fmtSize(t.size)}`; }
         }
-        // Tối ưu 5b: Render danh sách phát 1 lần bằng DocumentFragment
         function renderPlaylist() {
             const q = searchInput.value.trim().toLowerCase();
             if (!tracks.length) { playlistEl.innerHTML='<div class="empty">Chưa có bài nào.</div>'; return; }
-            const frag = document.createDocumentFragment();
+            playlistEl.innerHTML = '';
             tracks.map((t,idx)=>({t,idx})).filter(x=>!q||x.t.name.toLowerCase().includes(q)).forEach(({t,idx})=>{
                 const d=document.createElement('div'); d.className='track-item'+(idx===currentIndex?' active':'');
                 d.innerHTML=`<span class="track-title"><span class="track-badge">${t.type}</span>${idx+1}. ${esc(t.name)}</span><span class="track-size">${fmtSize(t.size)}</span>`;
-                d.addEventListener('click',()=>loadTrack(idx,true)); frag.appendChild(d);
+                d.addEventListener('click',()=>loadTrack(idx,true)); playlistEl.appendChild(d);
             });
-            playlistEl.innerHTML = '';
-            playlistEl.appendChild(frag);
             updateMeta();
         }
         async function loadTrack(idx, autoplay=false) {
@@ -2324,7 +2150,7 @@
             if (activeMode==='video') { mediaStage.classList.add('show'); stageTitle.textContent=`Đang phát Video: ${t.name}`; }
             else mediaStage.classList.remove('show');
             el.src = t.url; el.load(); updatePlaybackRate();
-            if (autoplay) { try { setupAudioGraph(); if(audioCtx && audioCtx.state==='suspended') await audioCtx.resume(); await el.play(); } catch {} }
+            if (autoplay) { try { setupAudioGraph(); if(audioCtx.state==='suspended') await audioCtx.resume(); await el.play(); } catch {} }
             renderPlaylist();
         }
 
@@ -2337,7 +2163,7 @@
         playBtn.addEventListener('click',async()=>{
             if(!tracks.length)return; if(currentIndex===-1){await loadTrack(0,true);return;}
             const el=activeMode==='video'?videoPlayer:audio;
-            if(el.paused){setupAudioGraph();if(audioCtx && audioCtx.state==='suspended')await audioCtx.resume();await el.play();}else el.pause();
+            if(el.paused){setupAudioGraph();if(audioCtx.state==='suspended')await audioCtx.resume();await el.play();}else el.pause();
         });
         const getNext=()=>!tracks.length?-1:(isShuffle&&tracks.length>1?Math.floor(Math.random()*tracks.length):(currentIndex+1<tracks.length?currentIndex+1:(repeatMode===1?0:-1)));
         $('nextBtn').addEventListener('click',()=>{const n=getNext();if(n!==-1)loadTrack(n,true);});
@@ -2347,7 +2173,7 @@
         $('clearBtn').addEventListener('click',()=>{audio.pause();videoPlayer.pause();audio.removeAttribute('src');videoPlayer.removeAttribute('src');tracks.forEach(t=>{try{URL.revokeObjectURL(t.url);}catch{}});tracks=[];currentIndex=-1;durationEl.textContent='0:00';currentTimeEl.textContent='0:00';seekBar.value=0;trackNameEl.textContent='Chưa chọn bài nào';trackMetaEl.textContent='0 bài trong danh sách';mediaStage.classList.remove('show');renderPlaylist();});
 
         [audio,videoPlayer].forEach(el=>{
-            el.addEventListener('play',()=>{playBtn.textContent='⏸ Tạm dừng';setupAudioGraph();if(audioCtx && audioCtx.state==='suspended')audioCtx.resume();applyDspSettings();startVisualizer();});
+            el.addEventListener('play',()=>{playBtn.textContent='⏸ Tạm dừng';setupAudioGraph();if(audioCtx.state==='suspended')audioCtx.resume();applyDspSettings();});
             el.addEventListener('pause',()=>playBtn.textContent='▶ Phát');
             el.addEventListener('loadedmetadata',()=>{if((el===videoPlayer)===(activeMode==='video'))durationEl.textContent=fmtTime(el.duration);});
             el.addEventListener('timeupdate',()=>{
@@ -2437,185 +2263,8 @@
         ['mDriveSlider','mGlueSlider','mSheenSlider','mMonoFreqSlider','mSoftClipSlider','mTruePeakSlider','mTrimSlider','mDitherSelect','mEnableToggle','mTruePeakToggle','mAutoMakeupToggle']
             .forEach(id => { const el = $(id); if (el) { el.addEventListener('input', scheduleDspApply); el.addEventListener('change', applyDspSettings); } });
 
-        let liteNodesReady = false;
-        function ensureLiteNodes() {
-            if (!audioCtx || liteNodesReady) return;
-            liteNodesReady = true;
-            if (!musicHpfNode) { musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25; }
-            if (!masterBassNode) { masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120; }
-            if (!masterMidNode) { masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0; }
-            if (!masterTrebleNode) { masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'peaking'; masterTrebleNode.frequency.value = 5500; masterTrebleNode.Q.value = 0.85; }
-            if (!masterAirNode) { masterAirNode = audioCtx.createBiquadFilter(); masterAirNode.type = 'highshelf'; masterAirNode.frequency.value = 14000; }
-            if (!subFilterNode) { subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf'; subFilterNode.frequency.value = 95; }
-            if (!musicGainNode) musicGainNode = audioCtx.createGain();
-            if (!musicToFxSend) musicToFxSend = audioCtx.createGain();
-
-            if (!micHpfNode) { micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass'; micHpfNode.frequency.value = 80; }
-            if (!scannedNotchNode) { scannedNotchNode = audioCtx.createBiquadFilter(); scannedNotchNode.type = 'peaking'; scannedNotchNode.Q.value = 12; scannedNotchNode.gain.value = 0; }
-            if (!micBassNode) { micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160; }
-            if (!micMidNode) { micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1; }
-            if (!micTrebleNode) { micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500; }
-            if (!micGainNode) micGainNode = audioCtx.createGain();
-            if (!micDryGain) micDryGain = audioCtx.createGain();
-            if (!micFxSend) micFxSend = audioCtx.createGain();
-
-            if (!echoDelayL) echoDelayL = audioCtx.createDelay(0.6);
-            if (!echoFeedbackL) echoFeedbackL = audioCtx.createGain();
-            if (!echoOutGain) echoOutGain = audioCtx.createGain();
-
-            // Âm thanh vòm (Surround) siêu nhẹ cho máy yếu: Center + Rear Delay L/R + Height filter
-            if (!surCenterNode) { surCenterNode = audioCtx.createBiquadFilter(); surCenterNode.type = 'peaking'; surCenterNode.frequency.value = 1800; surCenterNode.Q.value = 0.9; }
-            if (!surRearDelayL) surRearDelayL = audioCtx.createDelay(0.06);
-            if (!surRearDelayR) surRearDelayR = audioCtx.createDelay(0.06);
-            if (!surRearGain) surRearGain = audioCtx.createGain();
-            if (!surHeightFilter) { surHeightFilter = audioCtx.createBiquadFilter(); surHeightFilter.type = 'highpass'; surHeightFilter.frequency.value = 5000; }
-            if (!surHeightGain) surHeightGain = audioCtx.createGain();
-
-            if (!compressorNode) { compressorNode = audioCtx.createDynamicsCompressor(); compressorNode.knee.value = 24; compressorNode.attack.value = 0.005; compressorNode.release.value = 0.2; }
-            if (!pannerNode && audioCtx.createStereoPanner) pannerNode = audioCtx.createStereoPanner();
-            if (!mainOutGainNode) mainOutGainNode = audioCtx.createGain();
-            return;
-        }
-        function _unused_ensureLiteNodes_tail() {
-            musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25;
-            masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120;
-            masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0;
-            masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'peaking'; masterTrebleNode.frequency.value = 5500; masterTrebleNode.Q.value = 0.85;
-            masterAirNode = audioCtx.createBiquadFilter(); masterAirNode.type = 'highshelf'; masterAirNode.frequency.value = 14000;
-            subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf'; subFilterNode.frequency.value = 95;
-            musicGainNode = audioCtx.createGain();
-            musicToFxSend = audioCtx.createGain();
-
-            micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass'; micHpfNode.frequency.value = 80;
-            scannedNotchNode = audioCtx.createBiquadFilter(); scannedNotchNode.type = 'peaking'; scannedNotchNode.Q.value = 12; scannedNotchNode.gain.value = 0;
-            micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160;
-            micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1;
-            micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500;
-            micGainNode = audioCtx.createGain(); micDryGain = audioCtx.createGain(); micFxSend = audioCtx.createGain();
-
-            echoDelayL = audioCtx.createDelay(0.6); echoFeedbackL = audioCtx.createGain(); echoOutGain = audioCtx.createGain();
-            compressorNode = audioCtx.createDynamicsCompressor();
-            compressorNode.knee.value = 24; compressorNode.attack.value = 0.005; compressorNode.release.value = 0.2;
-            pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
-            mainOutGainNode = audioCtx.createGain();
-        }
-
-        function switchDspGraph(toLite) {
-            if (!audioCtx || !activeMediaBus) return;
-            const prevTime = audioCtx.currentTime;
-            try { activeMediaBus.disconnect(); } catch {}
-            if (mainOutGainNode) {
-                try { mainOutGainNode.disconnect(); } catch {}
-            }
-            if (toLite) {
-                isLiteGraph = true;
-                ensureLiteNodes();
-                stopVisualizer();
-                if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
-                if (surRotateToggle) surRotateToggle.checked = false;
-
-                // Nối nhánh Lite siêu nhẹ từ activeMediaBus hiện có (KHÔNG ngắt nhạc)
-                try { musicHpfNode.disconnect(); } catch {}
-                try { musicGainNode.disconnect(); } catch {}
-                try { echoOutGain.disconnect(); } catch {}
-                try { surCenterNode.disconnect(); } catch {}
-                try { surRearGain.disconnect(); } catch {}
-                try { surHeightGain.disconnect(); } catch {}
-                try { compressorNode.disconnect(); } catch {}
-
-                activeMediaBus.connect(musicHpfNode);
-                musicHpfNode.connect(subFilterNode);
-                subFilterNode.connect(masterBassNode);
-                masterBassNode.connect(masterMidNode);
-                masterMidNode.connect(masterTrebleNode);
-                masterTrebleNode.connect(masterAirNode);
-                masterAirNode.connect(musicGainNode);
-                musicGainNode.connect(musicToFxSend);
-
-                const liteFxBus = audioCtx.createGain();
-                musicToFxSend.connect(liteFxBus);
-                if (micFxSend) micFxSend.connect(liteFxBus);
-                liteFxBus.connect(echoDelayL);
-                echoDelayL.connect(echoFeedbackL);
-                echoFeedbackL.connect(echoDelayL);
-                echoDelayL.connect(echoOutGain);
-
-                const liteSum = audioCtx.createGain();
-                musicGainNode.connect(liteSum);
-                if (micDryGain) micDryGain.connect(liteSum);
-                echoOutGain.connect(liteSum);
-
-                // Nhánh Âm Thanh Vòm (Surround) siêu nhẹ trên máy yếu
-                const liteSurMerger = audioCtx.createChannelMerger(2);
-                const liteMasterBus = audioCtx.createGain();
-                liteSum.connect(surCenterNode);
-                surCenterNode.connect(liteMasterBus);
-                liteSum.connect(surRearDelayL);
-                liteSum.connect(surRearDelayR);
-                surRearDelayL.connect(liteSurMerger, 0, 0);
-                surRearDelayR.connect(liteSurMerger, 0, 1);
-                liteSurMerger.connect(surRearGain);
-                surRearGain.connect(liteMasterBus);
-                liteSum.connect(surHeightFilter);
-                surHeightFilter.connect(surHeightGain);
-                surHeightGain.connect(liteMasterBus);
-
-                liteMasterBus.connect(compressorNode);
-                if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(mainOutGainNode); }
-                else { compressorNode.connect(mainOutGainNode); }
-                mainOutGainNode.connect(audioCtx.destination);
-            } else {
-                isLiteGraph = false;
-                // Nếu Full graph chưa được build (trước đó mở ở chế độ máy yếu), xây dựng ngay trên audioCtx cũ
-                if (!musicEqNodes.length) {
-                    const savedTime = (activeMode === 'video' ? videoPlayer : audio).currentTime;
-                    const wasPlaying = !(activeMode === 'video' ? videoPlayer : audio).paused;
-                    buildFullNodesOnExistingCtx();
-                    if (wasPlaying && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-                } else {
-                    activeMediaBus.connect(musicHpfNode);
-                    mainOutGainNode.connect(analyserNode);
-                }
-            }
-            applyDspSettings();
-        }
-
-        function applyEcoMode(on, silent = false) {
-            const wasEco = ecoMode;
-            ecoMode = !!on;
-            document.body.classList.toggle('eco-mode', ecoMode);
-            const btn = $('lowEndBtn');
-            if (btn) {
-                btn.classList.toggle('eco-on', ecoMode);
-                btn.textContent = ecoMode ? '⚡ Đang bật: Máy yếu' : '⚡ Chế độ máy yếu';
-            }
-            localStorage.setItem('vangso_eco_mode', ecoMode ? '1' : '0');
-
-            if (ecoMode) {
-                stopVisualizer();
-                if (bypassToggle) bypassToggle.checked = false;
-                // Nếu đang ở tab bị ẩn ở chế độ máy yếu, chuyển về tab Nhạc
-                const activeTab = document.querySelector('.tab-btn.active');
-                if (activeTab && ['dynamics','matrix','decoder','mastering'].includes(activeTab.dataset.tab)) {
-                    document.querySelector('.tab-btn[data-tab="music"]')?.click();
-                }
-                if (audioCtx && wasEco !== ecoMode) switchDspGraph(true);
-                if (!silent) showStatus('⚡ Chế độ Máy Yếu (Lite DSP): Lược bớt tính năng nặng, giữ nguyên bài nhạc đang phát & danh sách phát!', false);
-            } else {
-                if (bypassToggle) bypassToggle.checked = false;
-                if (audioCtx && wasEco !== ecoMode) switchDspGraph(false);
-                if (audioCtx && audioCtx.state === 'suspended' && (!audio.paused || !videoPlayer.paused)) {
-                    audioCtx.resume().catch(() => {});
-                }
-                if (!audio.paused || !videoPlayer.paused || micStream) startVisualizer();
-                if (!silent) showStatus('Đã chuyển về Máy Cấu Hình Cao (Đầy đủ 30-Band EQ, Surround, DAC, Mastering & Visualizer). Bài nhạc vẫn tiếp tục phát!', false);
-            }
-            applyDspSettings();
-        }
-        $('lowEndBtn')?.addEventListener('click', () => applyEcoMode(!ecoMode));
-
         loadConfig();
-        if (ecoMode) applyEcoMode(true, true);
+        requestAnimationFrame(drawVisualizer);
     </script>
 </body>
 </html>
