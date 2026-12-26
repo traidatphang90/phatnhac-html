@@ -561,6 +561,32 @@
         }
         .mini-pill.active { background: #4cc9f0; color: #06080e; border-color: #4cc9f0; font-weight: 700; }
         .ab-badge { font-size: 0.74rem; color: #ffd166; margin-left: 4px; }
+
+        .btn.eco-on {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            box-shadow: none;
+        }
+        body.eco-mode .player {
+            background: #0d111c;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        body.eco-mode .viz-row {
+            display: none !important;
+        }
+        body.eco-mode .viz-tools {
+            display: none !important;
+        }
+        body.eco-mode .title h1 {
+            background: none;
+            -webkit-text-fill-color: #4cc9f0;
+        }
+        body.eco-mode .vangso-rack {
+            background: #101524;
+        }
+        body.eco-mode .eq-grid.eq-30band {
+            max-height: 240px;
+        }
     </style>
 </head>
 <body>
@@ -574,6 +600,7 @@
                 <button type="button" class="btn" id="pickFilesBtn">Chọn bài nhạc</button>
                 <button type="button" class="btn secondary" id="pickFolderBtn">Chọn thư mục</button>
                 <button type="button" class="btn secondary" id="micToggleBtn">🎙 Bật Micro (Zero-Lag)</button>
+                <button type="button" class="btn secondary" id="lowEndBtn" title="Tắt Visualizer, giảm tải DSP & hiệu ứng đồ họa cho máy cấu hình yếu">⚡ Chế độ máy yếu</button>
                 <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.webm,.mp4,.mkv" multiple>
                 <input type="file" id="folderInput" webkitdirectory directory multiple>
             </div>
@@ -1286,6 +1313,7 @@
         let fbxLevel = 2, surroundMode = '2.0', dacMode = 'ess', activeMode = 'audio';
         let micStream = null, micSourceNode = null, micQuickMuted = false, rotateAngle = 0, rotateTimer = null, sleepTimer = null;
         let vizMode = 'bars', abPointA = null, abPointB = null, waveArray = null;
+        let ecoMode = localStorage.getItem('vangso_eco_mode') === '1';
         let activeScene = 1, xoverSlope = 24;
 
         const monState = { cueMicOnly: false, monoSum: false, dim: false, mute: false, phaseCheck: false, clipCount: 0 };
@@ -2076,6 +2104,7 @@
         // Tối ưu 4: Cache LinearGradient & dừng vòng lặp requestAnimationFrame khi Pause/Hidden
         let vizRafId = 0, cachedBarGrad = null;
         function startVisualizer() {
+            if (ecoMode) return;
             if (!vizRafId) vizRafId = requestAnimationFrame(drawVisualizer);
         }
         function stopVisualizer() {
@@ -2087,7 +2116,7 @@
         });
 
         function drawVisualizer(now = 0) {
-            if (document.hidden || (audio.paused && videoPlayer.paused && !micStream)) { vizRafId = 0; return; }
+            if (ecoMode || document.hidden || (audio.paused && videoPlayer.paused && !micStream)) { vizRafId = 0; return; }
             vizRafId = requestAnimationFrame(drawVisualizer);
             if (isUserScrolling || now - lastVizTime < 90) return;
             lastVizTime = now;
@@ -2131,7 +2160,7 @@
         // Tối ưu 5a: Giãn chu kỳ cập nhật thông số đo lường từ 1200ms lên 2000ms
         setInterval(() => {
             const corrEl = $('monCorrTxt'), peakEl = $('monPeakTxt'), rmsEl = $('monRmsTxt'), clipEl = $('monClipTxt');
-            if (isUserScrolling || !corrEl || !audioCtx || !monAnalyserL || (audio.paused && videoPlayer.paused && !micStream)) return;
+            if (ecoMode || isUserScrolling || !corrEl || !audioCtx || !monAnalyserL || (audio.paused && videoPlayer.paused && !micStream)) return;
             monAnalyserL.getFloatTimeDomainData(monBufL); monAnalyserR.getFloatTimeDomainData(monBufR);
             let sumSq=0, peak=0, dot=0, normL=0, normR=0;
             for (let i=0; i<monBufL.length; i++) { const l=monBufL[i], r=monBufR[i], a=Math.max(Math.abs(l),Math.abs(r)); if(a>peak)peak=a; if(a>=0.995)monState.clipCount++; sumSq+=0.5*(l*l+r*r); dot+=l*r; normL+=l*l; normR+=r*r; }
@@ -2292,7 +2321,32 @@
         ['mDriveSlider','mGlueSlider','mSheenSlider','mMonoFreqSlider','mSoftClipSlider','mTruePeakSlider','mTrimSlider','mDitherSelect','mEnableToggle','mTruePeakToggle','mAutoMakeupToggle']
             .forEach(id => { const el = $(id); if (el) { el.addEventListener('input', scheduleDspApply); el.addEventListener('change', applyDspSettings); } });
 
+        function applyEcoMode(on, silent = false) {
+            ecoMode = !!on;
+            document.body.classList.toggle('eco-mode', ecoMode);
+            const btn = $('lowEndBtn');
+            if (btn) {
+                btn.classList.toggle('eco-on', ecoMode);
+                btn.textContent = ecoMode ? '⚡ Đang bật: Máy yếu' : '⚡ Chế độ máy yếu';
+            }
+            localStorage.setItem('vangso_eco_mode', ecoMode ? '1' : '0');
+            if (ecoMode) {
+                stopVisualizer();
+                if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
+                surRotateToggle.checked = false;
+                if (bypassToggle) bypassToggle.checked = true;
+                if (!silent) showStatus('⚡ Đã bật Chế độ Máy Yếu: Tắt Visualizer, đồng hồ đo & Bypass DSP để chạy mượt nhất.', false);
+            } else {
+                if (bypassToggle) bypassToggle.checked = false;
+                if (!audio.paused || !videoPlayer.paused || micStream) startVisualizer();
+                if (!silent) showStatus('Đã tắt Chế độ Máy Yếu (Bật lại đầy đủ DSP & Visualizer).', false);
+            }
+            applyDspSettings();
+        }
+        $('lowEndBtn')?.addEventListener('click', () => applyEcoMode(!ecoMode));
+
         loadConfig();
+        if (ecoMode) applyEcoMode(true, true);
     </script>
 </body>
 </html>
