@@ -585,14 +585,14 @@
             background: #101524;
         }
 
-        body.eco-mode .vangso-rack {
-            display: none !important;
-        }
-        body.eco-mode .mon-bar {
-            display: none !important;
-        }
         body.eco-mode .dropzone {
             display: none !important;
+        }
+        body.eco-mode .mon-bar .mon-readout {
+            display: none !important;
+        }
+        body.eco-mode .eq-grid.eq-30band {
+            max-height: 280px;
         }
         body.eco-mode .eq-grid.eq-30band {
             max-height: 240px;
@@ -1398,15 +1398,82 @@
             return buf;
         }
 
+        let isLiteGraph = false;
         function setupAudioGraph() {
-            if (ecoMode) {
-                // Trên điện thoại cấu hình yếu: chạy thẳng thẻ <audio>/<video> gốc của hệ thống,
-                // KHÔNG khởi tạo AudioContext + 60 node DSP để tránh đơ máy, mất tiếng hoặc văng trình duyệt.
-                return;
-            }
             if (audioCtx) return;
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
+
+            if (ecoMode) {
+                // LITE DSP ENGINE CHO MÁY YẾU:
+                // Chỉ khởi tạo ~12 node cốt lõi thay vì 60 node (bỏ Convolver Reverb, 30 node EQ riêng lẻ,
+                // WaveShaper 2048 mẫu, Surround multi-delay & ChannelSplitter đo lường).
+                // Giữ ĐẦY ĐỦ tính năng: Chỉnh Nhạc (HPF, Bass/Mid/Treble/Air), Sub, Echo Delay,
+                // Micro + Chống Hú (1 Notch), Compressor bảo vệ loa, Balance L/R & Main Out!
+                isLiteGraph = true;
+                audioCtx = new AC({ latencyHint: 'playback' });
+
+                activeMediaBus = audioCtx.createGain();
+                try { musicSourceNode = audioCtx.createMediaElementSource(audio); musicSourceNode.connect(activeMediaBus); } catch {}
+                try { videoSourceNode = audioCtx.createMediaElementSource(videoPlayer); videoSourceNode.connect(activeMediaBus); } catch {}
+
+                musicHpfNode = audioCtx.createBiquadFilter(); musicHpfNode.type = 'highpass'; musicHpfNode.frequency.value = 25;
+                masterBassNode = audioCtx.createBiquadFilter(); masterBassNode.type = 'lowshelf'; masterBassNode.frequency.value = 120;
+                masterMidNode = audioCtx.createBiquadFilter(); masterMidNode.type = 'peaking'; masterMidNode.frequency.value = 1500; masterMidNode.Q.value = 1.0;
+                masterTrebleNode = audioCtx.createBiquadFilter(); masterTrebleNode.type = 'peaking'; masterTrebleNode.frequency.value = 5500; masterTrebleNode.Q.value = 0.85;
+                masterAirNode = audioCtx.createBiquadFilter(); masterAirNode.type = 'highshelf'; masterAirNode.frequency.value = 14000;
+                subFilterNode = audioCtx.createBiquadFilter(); subFilterNode.type = 'lowshelf'; subFilterNode.frequency.value = 95;
+                musicGainNode = audioCtx.createGain();
+                musicToFxSend = audioCtx.createGain();
+
+                // Micro nhẹ + 1 bộ lọc chống hú
+                micHpfNode = audioCtx.createBiquadFilter(); micHpfNode.type = 'highpass'; micHpfNode.frequency.value = 80;
+                scannedNotchNode = audioCtx.createBiquadFilter(); scannedNotchNode.type = 'peaking'; scannedNotchNode.Q.value = 12; scannedNotchNode.gain.value = 0;
+                micBassNode = audioCtx.createBiquadFilter(); micBassNode.type = 'lowshelf'; micBassNode.frequency.value = 160;
+                micMidNode = audioCtx.createBiquadFilter(); micMidNode.type = 'peaking'; micMidNode.frequency.value = 1400; micMidNode.Q.value = 1.1;
+                micTrebleNode = audioCtx.createBiquadFilter(); micTrebleNode.type = 'highshelf'; micTrebleNode.frequency.value = 5500;
+                micGainNode = audioCtx.createGain(); micDryGain = audioCtx.createGain(); micFxSend = audioCtx.createGain();
+
+                let mc = micHpfNode;
+                mc.connect(scannedNotchNode); scannedNotchNode.connect(micBassNode);
+                micBassNode.connect(micMidNode); micMidNode.connect(micTrebleNode); micTrebleNode.connect(micGainNode);
+                micGainNode.connect(micDryGain); micGainNode.connect(micFxSend);
+
+                // Echo Delay đơn giản (không dùng Convolver Reverb nặng)
+                const fxBus = audioCtx.createGain();
+                musicToFxSend.connect(fxBus); micFxSend.connect(fxBus);
+                echoDelayL = audioCtx.createDelay(0.6); echoFeedbackL = audioCtx.createGain(); echoOutGain = audioCtx.createGain();
+                fxBus.connect(echoDelayL); echoDelayL.connect(echoFeedbackL); echoFeedbackL.connect(echoDelayL); echoDelayL.connect(echoOutGain);
+
+                // Master & Limiter
+                compressorNode = audioCtx.createDynamicsCompressor();
+                compressorNode.knee.value = 24; compressorNode.attack.value = 0.005; compressorNode.release.value = 0.2;
+                pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+                mainOutGainNode = audioCtx.createGain();
+
+                activeMediaBus.connect(musicHpfNode);
+                musicHpfNode.connect(subFilterNode);
+                subFilterNode.connect(masterBassNode);
+                masterBassNode.connect(masterMidNode);
+                masterMidNode.connect(masterTrebleNode);
+                masterTrebleNode.connect(masterAirNode);
+                masterAirNode.connect(musicGainNode);
+                musicGainNode.connect(musicToFxSend);
+
+                const mainSum = audioCtx.createGain();
+                musicGainNode.connect(mainSum);
+                micDryGain.connect(mainSum);
+                echoOutGain.connect(mainSum);
+
+                mainSum.connect(compressorNode);
+                if (pannerNode) { compressorNode.connect(pannerNode); pannerNode.connect(mainOutGainNode); }
+                else { compressorNode.connect(mainOutGainNode); }
+                mainOutGainNode.connect(audioCtx.destination);
+
+                applyDspSettings();
+                return;
+            }
+            isLiteGraph = false;
             audioCtx = new AC({ latencyHint: 'playback' });
 
             activeMediaBus = audioCtx.createGain();
@@ -1678,18 +1745,20 @@
             if ($('subPhaseVal')) $('subPhaseVal').textContent = `${sp}°`;
             if ($('stereoWidthVal')) $('stereoWidthVal').textContent = `${stereoW}%`;
             if ($('ceilingVal')) $('ceilingVal').textContent = `${ce.toFixed(1)} dB`;
-            dspStatusTxt.textContent = bypass ? 'DSP: BYPASS' : 'DSP: 30-BAND CLEAN';
+            dspStatusTxt.textContent = bypass ? 'DSP: BYPASS' : (isLiteGraph ? 'DSP: LITE MÁY YẾU' : 'DSP: 30-BAND CLEAN');
 
             if (!audioCtx) return;
             const now = audioCtx.currentTime;
             const bitPerfect = Boolean($('dacBitPerfectToggle')?.checked);
             const dacEnabled = Boolean($('dacEnableToggle')?.checked) && !bitPerfect && !bypass;
 
-            musicHpfNode.frequency.setTargetAtTime(bypass ? 20 : mhpf, now, 0.06);
-            musicEqNodes.forEach((n, i) => {
-                n.gain.setTargetAtTime((bypass || bitPerfect) ? 0 : +eqSliders[i].value, now, 0.06);
-            });
-            exciterWet.gain.setTargetAtTime(bypass ? 0 : (ex / 100) * 0.14, now, 0.06);
+            if (musicHpfNode) musicHpfNode.frequency.setTargetAtTime(bypass ? 20 : mhpf, now, 0.06);
+            if (!isLiteGraph && musicEqNodes.length) {
+                musicEqNodes.forEach((n, i) => {
+                    n.gain.setTargetAtTime((bypass || bitPerfect) ? 0 : +eqSliders[i].value, now, 0.06);
+                });
+            }
+            if (exciterWet) exciterWet.gain.setTargetAtTime(bypass ? 0 : (ex / 100) * 0.14, now, 0.06);
 
             const ceilingScale = bypass ? 1.0 : Math.min(1.0, Math.pow(10, ce / 20));
             const targetMusicGain = monState.cueMicOnly ? 0 : (bypass ? 1.0 : Math.min(1.0, ((mg / 100) * 0.85 + (ld / 100) * 0.08) * ceilingScale));
@@ -1697,35 +1766,35 @@
             musicToFxSend.gain.setTargetAtTime((!bypass && !monState.cueMicOnly && effectOnMusicToggle.checked) ? 0.55 : 0, now, 0.06);
 
             micHpfNode.frequency.setTargetAtTime(bypass ? 20 : mihpf, now, 0.06);
-            fbxNotchNodes.forEach((n, idx) => { n.gain.setTargetAtTime((!bypass && idx < fbxLevel) ? -18 : 0, now, 0.05); });
+            if (fbxNotchNodes.length) fbxNotchNodes.forEach((n, idx) => { n.gain.setTargetAtTime((!bypass && idx < fbxLevel) ? -18 : 0, now, 0.05); });
             scannedNotchNode.gain.setTargetAtTime((!bypass && scannedNotchNode._active) ? -18 : 0, now, 0.05);
             micBassNode.gain.setTargetAtTime(bypass ? 0 : mb, now, 0.06);
             micMidNode.gain.setTargetAtTime(bypass ? 0 : mm, now, 0.06);
             micTrebleNode.gain.setTargetAtTime(bypass ? 0 : mt, now, 0.06);
-            micDeessNode.gain.setTargetAtTime(bypass ? 0 : -(deessM / 100) * 3.0, now, 0.06);
-            micCompNode.threshold.setTargetAtTime((bypass || comp === 0) ? 0 : (-8 - (comp / 100) * 18), now, 0.06);
-            micCompNode.ratio.setTargetAtTime((bypass || comp === 0) ? 1 : (1.5 + (comp / 100) * 5), now, 0.06);
+            if (micDeessNode) micDeessNode.gain.setTargetAtTime(bypass ? 0 : -(deessM / 100) * 3.0, now, 0.06);
+            if (micCompNode) micCompNode.threshold.setTargetAtTime((bypass || comp === 0) ? 0 : (-8 - (comp / 100) * 18), now, 0.06);
+            if (micCompNode) micCompNode.ratio.setTargetAtTime((bypass || comp === 0) ? 1 : (1.5 + (comp / 100) * 5), now, 0.06);
             const directMic = Boolean($('directMicMonitorToggle')?.checked);
             micGainNode.gain.setTargetAtTime(micQuickMuted ? 0 : (mv / 100), now, 0.06);
             micFxSend.gain.setTargetAtTime((bypass || directMic) ? 0 : 0.9, now, 0.06);
             micDryGain.gain.setTargetAtTime(bypass ? 0 : (directMic ? 1.15 : 1), now, 0.06);
 
             const dSec = ed / 1000, ppR = pp / 100, fb = (er / 100) * 0.65;
-            echoDelayL.delayTime.setTargetAtTime(dSec, now, 0.08); echoDelayR.delayTime.setTargetAtTime(dSec * (1 + ppR * 0.25), now, 0.08);
-            echoFeedbackL.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06); echoFeedbackR.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06);
-            echoCrossL.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06); echoCrossR.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06);
+            if (echoDelayL) echoDelayL.delayTime.setTargetAtTime(dSec, now, 0.08); if (echoDelayR) echoDelayR.delayTime.setTargetAtTime(dSec * (1 + ppR * 0.25), now, 0.08);
+            if (echoFeedbackL) echoFeedbackL.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06); if (echoFeedbackR) echoFeedbackR.gain.setTargetAtTime(fb * (1 - ppR * 0.5), now, 0.06);
+            if (echoCrossL) echoCrossL.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06); if (echoCrossR) echoCrossR.gain.setTargetAtTime(fb * (ppR * 0.5), now, 0.06);
             echoOutGain.gain.setTargetAtTime(bypass ? 0 : (el / 100) * 0.7, now, 0.06);
-            reverbPreDelay.delayTime.setTargetAtTime((micStream && $('lowLatencyMicToggle')?.checked) ? 0 : (rp / 1000), now, 0.06);
-            reverbOutGain.gain.setTargetAtTime(bypass ? 0 : (rl / 100) * 0.65, now, 0.06);
+            if (reverbPreDelay) reverbPreDelay.delayTime.setTargetAtTime((micStream && $('lowLatencyMicToggle')?.checked) ? 0 : (rp / 1000), now, 0.06);
+            if (reverbOutGain) reverbOutGain.gain.setTargetAtTime(bypass ? 0 : (rl / 100) * 0.65, now, 0.06);
 
             const activeSur = !bypass && surroundMode !== '2.0';
-            surCenterNode.gain.setTargetAtTime(activeSur ? Math.min(4, sc) : 0, now, 0.06);
-            surRearDelayL.delayTime.setTargetAtTime(0.012 + (sw / 100) * 0.02, now, 0.08);
-            surRearDelayR.delayTime.setTargetAtTime(0.016 + (sw / 100) * 0.025, now, 0.08);
-            surRearGain.gain.setTargetAtTime(activeSur ? Math.min(0.45, (sr / 100) * 0.35 * (stereoW / 100)) : 0, now, 0.06);
-            surHeightGain.gain.setTargetAtTime(activeSur ? (sh / 100) * 0.25 : 0, now, 0.06);
-            surRoomDelay.delayTime.setTargetAtTime(0.018 + (room / 100) * 0.04, now, 0.08);
-            surRoomGain.gain.setTargetAtTime(activeSur ? (room / 100) * 0.18 : 0, now, 0.06);
+            if (surCenterNode) surCenterNode.gain.setTargetAtTime(activeSur ? Math.min(4, sc) : 0, now, 0.06);
+            if (surRearDelayL) surRearDelayL.delayTime.setTargetAtTime(0.012 + (sw / 100) * 0.02, now, 0.08);
+            if (surRearDelayR) surRearDelayR.delayTime.setTargetAtTime(0.016 + (sw / 100) * 0.025, now, 0.08);
+            if (surRearGain) surRearGain.gain.setTargetAtTime(activeSur ? Math.min(0.45, (sr / 100) * 0.35 * (stereoW / 100)) : 0, now, 0.06);
+            if (surHeightGain) surHeightGain.gain.setTargetAtTime(activeSur ? (sh / 100) * 0.25 : 0, now, 0.06);
+            if (surRoomDelay) surRoomDelay.delayTime.setTargetAtTime(0.018 + (room / 100) * 0.04, now, 0.08);
+            if (surRoomGain) surRoomGain.gain.setTargetAtTime(activeSur ? (room / 100) * 0.18 : 0, now, 0.06);
 
             const phaseFactor = Math.cos((sp * Math.PI) / 180);
             subFilterNode.frequency.setTargetAtTime(sf, now, 0.06);
@@ -1737,16 +1806,16 @@
             masterAirNode.gain.setTargetAtTime(bypass ? 0 : Math.min(6, maM), now, 0.06);
             if (!isBypassFading) mainOutGainNode.gain.setTargetAtTime(masterOutMuted ? 0 : Math.min(1.0, (mo / 100) * 0.90), now, 0.06);
 
-            dacWarmFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacWarmSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
-            dacAirFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacAirSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
+            if (dacWarmFilter) dacWarmFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacWarmSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
+            if (dacAirFilter) dacAirFilter.gain.setTargetAtTime(dacEnabled ? (+($('dacAirSlider')?.value || 0) / 100) * 2.0 : 0, now, 0.06);
             const dacFilterVal = $('dacFilterSelect')?.value || 'linear_fast';
             const dacLpMap = { linear_fast: 20500, linear_slow: 19200, min_fast: 20000, min_slow: 18500, nos: 16500 };
-            dacLowpassFilter.frequency.setTargetAtTime(dacEnabled ? (dacLpMap[dacFilterVal] || 20500) : 22050, now, 0.06);
+            if (dacLowpassFilter) dacLowpassFilter.frequency.setTargetAtTime(dacEnabled ? (dacLpMap[dacFilterVal] || 20500) : 22050, now, 0.06);
             const dacPunch = +($('dacPunchSlider')?.value || 25) / 100;
             compressorNode.attack.setTargetAtTime(0.008 - dacPunch * 0.005, now, 0.06);
 
-            deesserNode.gain.setTargetAtTime(bypass ? 0 : -(de / 100) * 3.0, now, 0.06);
-            if (!bypass) mainDelayNode.delayTime.setTargetAtTime(md / 1000, now, 0.12);
+            if (deesserNode) deesserNode.gain.setTargetAtTime(bypass ? 0 : -(de / 100) * 3.0, now, 0.06);
+            if (!bypass && mainDelayNode) mainDelayNode.delayTime.setTargetAtTime(md / 1000, now, 0.12);
 
             compressorNode.threshold.setTargetAtTime((compressorToggle.checked && !bypass) ? Math.min(-6, ce - 5, ct) : 0, now, 0.06);
             compressorNode.ratio.setTargetAtTime((compressorToggle.checked && !bypass) ? Math.min(6, cr) : 1, now, 0.06);
@@ -2347,23 +2416,8 @@
             localStorage.setItem('vangso_eco_mode', ecoMode ? '1' : '0');
             if (ecoMode) {
                 stopVisualizer();
-                if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
-                surRotateToggle.checked = false;
-                if (bypassToggle) bypassToggle.checked = true;
-                if (audioCtx && audioCtx.state === 'running') {
-                    audioCtx.suspend().catch(() => {});
-                }
-                if (activeMediaBus) {
-                    try { activeMediaBus.disconnect(); } catch {}
-                }
-                if (micStream) {
-                    micStream.getTracks().forEach(t => t.stop());
-                    if (micSourceNode) { try { micSourceNode.disconnect(); } catch {} }
-                    micStream = micSourceNode = null;
-                    micToggleBtn.textContent = '🎙 Bật Micro (Zero-Lag)';
-                    micToggleBtn.classList.remove('mic-on');
-                }
-                if (!silent) showStatus('⚡ Đã bật Chế độ Máy Yếu: Phát nhạc gốc trực tiếp (Tắt hoàn toàn Web Audio DSP, Visualizer & Micro để chạy mượt trên điện thoại yếu).', false);
+                if (bypassToggle) bypassToggle.checked = false;
+                if (!silent) showStatus('⚡ Đã bật Chế độ Máy Yếu (Lite DSP): Đầy đủ EQ, Sub, Echo, Micro, Preset & Kiểm âm — chỉ tắt đồ họa nặng để chạy mượt!', false);
             } else {
                 if (bypassToggle) bypassToggle.checked = false;
                 if (audioCtx && audioCtx.state === 'suspended' && (!audio.paused || !videoPlayer.paused)) {
