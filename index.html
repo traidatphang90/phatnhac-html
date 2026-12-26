@@ -584,6 +584,16 @@
         body.eco-mode .vangso-rack {
             background: #101524;
         }
+
+        body.eco-mode .vangso-rack {
+            display: none !important;
+        }
+        body.eco-mode .mon-bar {
+            display: none !important;
+        }
+        body.eco-mode .dropzone {
+            display: none !important;
+        }
         body.eco-mode .eq-grid.eq-30band {
             max-height: 240px;
         }
@@ -1389,6 +1399,11 @@
         }
 
         function setupAudioGraph() {
+            if (ecoMode) {
+                // Trên điện thoại cấu hình yếu: chạy thẳng thẻ <audio>/<video> gốc của hệ thống,
+                // KHÔNG khởi tạo AudioContext + 60 node DSP để tránh đơ máy, mất tiếng hoặc văng trình duyệt.
+                return;
+            }
             if (audioCtx) return;
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
@@ -2208,7 +2223,7 @@
             if (activeMode==='video') { mediaStage.classList.add('show'); stageTitle.textContent=`Đang phát Video: ${t.name}`; }
             else mediaStage.classList.remove('show');
             el.src = t.url; el.load(); updatePlaybackRate();
-            if (autoplay) { try { setupAudioGraph(); if(audioCtx.state==='suspended') await audioCtx.resume(); await el.play(); } catch {} }
+            if (autoplay) { try { setupAudioGraph(); if(audioCtx && audioCtx.state==='suspended') await audioCtx.resume(); await el.play(); } catch {} }
             renderPlaylist();
         }
 
@@ -2221,7 +2236,7 @@
         playBtn.addEventListener('click',async()=>{
             if(!tracks.length)return; if(currentIndex===-1){await loadTrack(0,true);return;}
             const el=activeMode==='video'?videoPlayer:audio;
-            if(el.paused){setupAudioGraph();if(audioCtx.state==='suspended')await audioCtx.resume();await el.play();}else el.pause();
+            if(el.paused){setupAudioGraph();if(audioCtx && audioCtx.state==='suspended')await audioCtx.resume();await el.play();}else el.pause();
         });
         const getNext=()=>!tracks.length?-1:(isShuffle&&tracks.length>1?Math.floor(Math.random()*tracks.length):(currentIndex+1<tracks.length?currentIndex+1:(repeatMode===1?0:-1)));
         $('nextBtn').addEventListener('click',()=>{const n=getNext();if(n!==-1)loadTrack(n,true);});
@@ -2231,7 +2246,7 @@
         $('clearBtn').addEventListener('click',()=>{audio.pause();videoPlayer.pause();audio.removeAttribute('src');videoPlayer.removeAttribute('src');tracks.forEach(t=>{try{URL.revokeObjectURL(t.url);}catch{}});tracks=[];currentIndex=-1;durationEl.textContent='0:00';currentTimeEl.textContent='0:00';seekBar.value=0;trackNameEl.textContent='Chưa chọn bài nào';trackMetaEl.textContent='0 bài trong danh sách';mediaStage.classList.remove('show');renderPlaylist();});
 
         [audio,videoPlayer].forEach(el=>{
-            el.addEventListener('play',()=>{playBtn.textContent='⏸ Tạm dừng';setupAudioGraph();if(audioCtx.state==='suspended')audioCtx.resume();applyDspSettings();startVisualizer();});
+            el.addEventListener('play',()=>{playBtn.textContent='⏸ Tạm dừng';setupAudioGraph();if(audioCtx && audioCtx.state==='suspended')audioCtx.resume();applyDspSettings();startVisualizer();});
             el.addEventListener('pause',()=>playBtn.textContent='▶ Phát');
             el.addEventListener('loadedmetadata',()=>{if((el===videoPlayer)===(activeMode==='video'))durationEl.textContent=fmtTime(el.duration);});
             el.addEventListener('timeupdate',()=>{
@@ -2335,9 +2350,25 @@
                 if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
                 surRotateToggle.checked = false;
                 if (bypassToggle) bypassToggle.checked = true;
-                if (!silent) showStatus('⚡ Đã bật Chế độ Máy Yếu: Tắt Visualizer, đồng hồ đo & Bypass DSP để chạy mượt nhất.', false);
+                if (audioCtx && audioCtx.state === 'running') {
+                    audioCtx.suspend().catch(() => {});
+                }
+                if (activeMediaBus) {
+                    try { activeMediaBus.disconnect(); } catch {}
+                }
+                if (micStream) {
+                    micStream.getTracks().forEach(t => t.stop());
+                    if (micSourceNode) { try { micSourceNode.disconnect(); } catch {} }
+                    micStream = micSourceNode = null;
+                    micToggleBtn.textContent = '🎙 Bật Micro (Zero-Lag)';
+                    micToggleBtn.classList.remove('mic-on');
+                }
+                if (!silent) showStatus('⚡ Đã bật Chế độ Máy Yếu: Phát nhạc gốc trực tiếp (Tắt hoàn toàn Web Audio DSP, Visualizer & Micro để chạy mượt trên điện thoại yếu).', false);
             } else {
                 if (bypassToggle) bypassToggle.checked = false;
+                if (audioCtx && audioCtx.state === 'suspended' && (!audio.paused || !videoPlayer.paused)) {
+                    audioCtx.resume().catch(() => {});
+                }
                 if (!audio.paused || !videoPlayer.paused || micStream) startVisualizer();
                 if (!silent) showStatus('Đã tắt Chế độ Máy Yếu (Bật lại đầy đủ DSP & Visualizer).', false);
             }
