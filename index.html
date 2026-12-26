@@ -1,54 +1,5 @@
 
-Gemini
 
-
-New chat
-Images
-New notebook
-
-
-Conversation with Gemini
-tôi muốn điện thoại cấu hình yếu vẫn chạy được mượt mà
-
-Để ứng dụng web Vang Số & Âm Thanh Vòm này chạy mượt mà trên các điện thoại cấu hình yếu (ít RAM, CPU yếu), mình đã rà soát mã nguồn index.html và phát hiện 5 điểm nghẽn hiệu năng (bottleneck) chính gây giật lag, nóng máy:
-
-Quá tải Web Audio DSP Graph (hơn 60+ AudioNode chạy song song):
-
-Riêng dàn 30-Band EQ đã tạo 30 bộ lọc BiquadFilterNode nối tiếp nhau, cộng thêm hơn 30 node khác (Reverb Convolver, Dual Delay, Compressor, WaveShaper 65.536 mẫu...). Trên chip điện thoại giá rẻ, luồng xử lý âm thanh (Audio Thread) sẽ bị quá tải gây rè tiếng, giật lag toàn hệ thống.
-
-Tạo bảng WaveShaper quá lớn (65.536 phần tử):
-
-Hàm makeExciterCurve tạo mảng Float32Array(65536) và hàm makeMasteringCurve tạo lại mảng 2048 phần tử mỗi khi kéo thanh trượt (applyDspSettings), gây khựng UI ngay lập tức khi vuốt trên màn hình cảm ứng.
-
-Vòng lặp requestAnimationFrame chạy ngầm liên tục:
-
-Hàm drawVisualizer gọi requestAnimationFrame liên tục kể cả khi đang tạm dừng nhạc, vừa tốn pin vừa chiếm dụng CPU. Ngoài ra, nó tạo createLinearGradient mới trong vòng lặp 30 lần mỗi khung hình.
-
-Rò rỉ bộ nhớ & DOM nặng khi tải danh sách phát:
-
-Nếu chọn thư mục có hàng trăm bài hát, renderPlaylist tạo toàn bộ thẻ DOM cùng lúc.
-
-Giải pháp tối ưu hóa (Chế độ Low-End / Mobile Lite)
-Mình đã viết lại phiên bản tối ưu hoàn toàn dưới đây. Bạn có thể lưu đè vào tệp index.html để trải nghiệm sự khác biệt:
-
-Tự động nhận diện thiết bị yếu (IS_LOW_END) & có nút bật/tắt "⚡ Chế độ Máy Yếu (Lite)":
-
-Khi bật chế độ này, hệ thống tự động gom từ 30-Band EQ xuống 10-Band EQ chuẩn (giảm 67% tải CPU xử lý âm thanh mà vẫn giữ nguyên chất âm), tắt các bộ lọc dư thừa (Convolver Reverb nặng, Exciter 65k mẫu) và giảm độ phân giải Canvas.
-
-Tối ưu Canvas & Vòng lặp vẽ (0% CPU khi dừng nhạc):
-
-Chỉ chạy requestAnimationFrame khi thực sự đang phát nhạc/video hoặc bật Micro; khi bấm Tạm dừng, vòng lặp dừng hẳn.
-
-Khởi tạo LinearGradient 1 lần duy nhất thay vì tạo lại hàng nghìn lần mỗi giây.
-
-Loại bỏ giật lag khi kéo thanh trượt (Debouncing & Cache Curve):
-
-Không tính toán lại WaveShaperNode.curve nếu thông số Drive/SoftClip không đổi.
-
-Giảm devicePixelRatio của Canvas xuống 1 trên máy yếu để GPU vẽ nhẹ nhàng hơn.
-
-Mã nguồn index.html đã được tối ưu hóa:
-HTML
 <!DOCTYPE html>
 <html lang="vi">
 <head>
